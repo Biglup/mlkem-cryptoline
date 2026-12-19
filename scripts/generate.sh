@@ -33,6 +33,14 @@ for k in tomsg frommsg tobytes frombytes reduce tomont; do
   python3 $S/gen_compress.py $k $T/t_$k.cl proofs/c/g_$k.cl
 done
 
+# C: SamplePolyCBD, poly_add / poly_sub, and the constant-time helpers of decapsulation (gen_compress.py)
+python3 $S/gen_compress.py cbd2 $T/t_cbd2.cl proofs/c/g_cbd2.cl
+python3 $S/gen_compress.py cbd3 $T/t_cbd3.cl proofs/c/g_cbd3.cl
+python3 $S/gen_compress.py add $T/t_poly_add.cl proofs/c/g_poly_add.cl
+python3 $S/gen_compress.py sub $T/t_poly_sub.cl proofs/c/g_poly_sub.cl
+python3 $S/gen_compress.py memcmp $T/t_ct_memcmp.cl proofs/c/g_ct_memcmp.cl
+python3 $S/gen_compress.py cmov $T/t_ct_cmov_zero.cl proofs/c/g_ct_cmov_zero.cl
+
 # Composition: full inverse NTT in one file with cuts; forward NTT as 7 step files (see RESULTS.md),
 # step 7's algebra split per butterfly.
 python3 $S/compose.py invntt proofs/compose/c_invntt.cl

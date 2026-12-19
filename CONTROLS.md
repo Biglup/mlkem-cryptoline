@@ -34,6 +34,10 @@ Unless noted, a control differs from its proof in exactly one line: `diff proofs
 | m_reduce | Barrett multiplier 20159 → 8192 |
 | m_reduce_free_xor | one XOR left out (its result a free input), as gcc2cryptoline emits it |
 | m_tomont | constant 2^32 mod q = 1353 → 1352 |
+| m_cbd2, m_cbd3 | bit mask 0x55555555 → 0x55555554, 0x249249 → 0x249248 |
+| m_poly_add, m_poly_sub | coefficient 0 of b read as coefficient 1 |
+| m_ct_memcmp | the difference of bytes 1 and 2 combined as byte 1 twice (byte 2 ignored) |
+| m_ct_cmov_zero | the selection mask applied to x0 instead of r0 ^ x0 |
 
 A Barrett multiplier off by one (20158) is **not** a useful control. Brute force over all int16 inputs shows that
 Barrett reduction stays correct with any multiplier from 20100 to 20159, and CryptoLine agrees.

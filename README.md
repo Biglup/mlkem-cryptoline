@@ -22,9 +22,11 @@ operation overflows, except where C or the hardware defines wraparound.
 | C | mulcache; base multiplication for k = 2, 3, 4 (ML-KEM-512, 768, 1024) | Σₖ BaseCaseMultiply · 2^−16 mod q |
 | C | compress / decompress for d = 4, 5, 10, 11; tomsg / frommsg; tobytes / frombytes | exactly ByteEncode_d ∘ Compress_d and Decompress_d ∘ ByteDecode_d |
 | C | the eight public compress / decompress functions | as their `_c` versions |
+| C | poly_cbd2, poly_cbd3 | exactly SamplePolyCBD_η |
+| C | poly_add, poly_sub; ct_memcmp, ct_cmov_zero (decapsulation) | exact results (also stated by mlkem-native's CBMC contracts) |
 | aarch64 | reduce, tomont, tobytes, frombytes, compress / decompress for d = 4, 5, 10, 11 | the same specifications as the C code |
 
-Each proof also has a deliberately broken copy that CryptoLine must reject; all 43 are rejected
+Each proof also has a deliberately broken copy that CryptoLine must reject; all 49 are rejected
 ([CONTROLS.md](CONTROLS.md)). The properties, method and run times are in [RESULTS.md](RESULTS.md).
 
 ### Relation to other verification of mlkem-native
@@ -44,7 +46,7 @@ Each proof also has a deliberately broken copy that CryptoLine must reject; all 
 - The order of the NTT layers is read from the source; the translator does not unroll the outer loop.
 - aarch64 NTT, inverse NTT, mulcache, base multiplication and rej_uniform; x86_64 AVX2; ppc64le; riscv64.
 - That mlkem-native's dispatch selects each assembly routine is read from the source.
-- Sampling, Keccak, and the KEM-level functions.
+- Rejection sampling (SampleNTT), Keccak, matrix generation, and the KEM-level functions.
 
 ## Trusted base
 

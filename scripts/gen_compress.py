@@ -2,6 +2,7 @@
 
 Usage: gen_compress.py KIND IN.cl OUT.cl [MUTANT]
 KIND: compress4|compress5|compress10|compress11|tomsg (= compress1)
+      cbd2|cbd3 (SamplePolyCBD_eta, FIPS 203 Algorithm 8); add|sub (poly_add, poly_sub)
       decompress4|decompress5|decompress10|decompress11|frommsg (= decompress1)
 
 The spec is written from FIPS 203, not from the C code:
@@ -32,6 +33,20 @@ def field(names, j, d):
     """Bits d*j .. d*j+d-1 of the byte string, i.e. coefficient j of ByteDecode_d."""
     g, k = divmod(j, 8)
     return f"(({group_word(names, g, d)} >> {c(d * k)}) & {c((1 << d) - 1)})"
+
+
+def bit(names, k, size=8):
+    """Bit k of the byte string (little-endian), as in FIPS 203 BytesToBits. The input is given as consecutive
+    words of `size` bits (GCC may merge byte loads into 32-bit loads), little-endian like the bytes."""
+    return f"(((uext {names[k // size]} {W - size}) >> {c(k % size)}) & {c(1)})"
+
+
+def cbd_spec(r, names, i, eta, size=8):
+    """FIPS 203 Algorithm 8, SamplePolyCBD_eta: f_i = sum_j b[2 i eta + j] - sum_j b[2 i eta + eta + j].
+    Stated as r + (second sum) = (first sum) over W bits, so that no subtraction can wrap."""
+    first = " + ".join(bit(names, 2 * i * eta + j, size) for j in range(eta))
+    second = " + ".join(bit(names, 2 * i * eta + eta + j, size) for j in range(eta))
+    return f"((sext {r} {W - 16}) + {second}) = ({first})"
 
 
 def compress_spec(x, d):
@@ -97,14 +112,30 @@ def restore_xors(lines, types):
     """gcc2cryptoline skips `a ^ b` ("TODO: Skip translation for bit xor"), leaving the result a free input.
     mlkem-native's constant-time select is b ^ (mask & (a ^ b)), so put the xor back from the GIMPLE comment."""
     name = lambda s: "v" + s[1:] if s.startswith("_") else s.replace("_", "")
+    known = dict(types)   # types of free inputs, extended with what the translated lines define
+
+    def learn(l):
+        for pat, d, t in ((r"(?:cast|vpc) (\w+)@(\w+) ", 1, 2), (r"(?:and|or|xor) (\w+) (\w+) ", 2, 1),
+                          (r"xor (\w+)@(\w+) ", 1, 2)):
+            m = re.match(pat, l)
+            if m:
+                known[m.group(d)] = m.group(t)
+        m = re.match(r"mov (\w+) (\w+);", l)
+        if m and m.group(2) in known:
+            known[m.group(1)] = known[m.group(2)]
+
     out, restored = [], set()
     for i, l in enumerate(lines):
         out.append(l)
+        learn(l)
         m = XOR.match(l)
         if m and i + 1 < len(lines) and "Skip translation for bit xor" in lines[i + 1]:
             dst = name(m.group(1))
-            ops = [f"{x}@{types[dst]}" if x.isdigit() else name(x) for x in m.group(2, 3)]
-            out.append(f"xor {dst}@{types[dst]} {ops[0]} {ops[1]};")
+            # a result that is never used by translated code is not a free input: take the operands' type
+            t = known.get(dst) or next(known[name(x)] for x in m.group(2, 3) if not x.isdigit())
+            ops = [f"{x}@{t}" if x.isdigit() else name(x) for x in m.group(2, 3)]
+            out.append(f"xor {dst}@{t} {ops[0]} {ops[1]};")
+            learn(out[-1])
             restored.add(dst)
     return out, restored
 
@@ -121,17 +152,57 @@ def generate(kind, src, out):
     inputs = [(v, t) for v, t in inputs if v not in barriers]
     outputs = [m.groups() for m in (re.match(r"mov _ (\w+)@(\w+);", l) for l in lines[end:]) if m]
     outputs = [(v, t) for v, t in outputs if re.fullmatch(r"[a-z]+\d+_\d+", v)]  # arrays; drop dead temporaries
-    assert all(re.fullmatch(r"[a-z]+\d+_\d+", v) for v, _ in inputs), inputs
+    scalars = [(v, t) for v, t in inputs if not re.fullmatch(r"[a-z]+\d+_\d+", v)]
+    assert not scalars or kind == "cmov", inputs   # ct_cmov_zero's condition b is the only scalar parameter
+    inputs = [(v, t) for v, t in inputs if (v, t) not in scalars]
     num = lambda v: int(v[0].rsplit("_", 1)[1])
     inputs.sort(key=num)
     outputs.sort(key=num)
     body, stats = wrapping(lines[start + 1:end]), {}
     body, stats["retyped"] = retype_shifted_low_halves(body)
 
-    d = {"tomsg": 1, "frommsg": 1, "tobytes": 12, "frombytes": 12, "reduce": 0, "tomont": 0}.get(kind)
+    d = {"tomsg": 1, "frommsg": 1, "tobytes": 12, "frombytes": 12, "reduce": 0, "tomont": 0,
+         "cbd2": 0, "cbd3": 0, "add": 0, "sub": 0, "memcmp": 0, "cmov": 0}.get(kind)
     d = int(re.sub(r"\D", "", kind)) if d is None else d
-    ghosts = []
-    if kind in ("reduce", "tomont"):
+    ghosts, gtype = [], "int16"
+    if kind == "memcmp":     # mlk_ct_memcmp: 0 if the byte strings are equal, 0xFF otherwise
+        ret = "v" + next(m.group(1) for m in (re.match(r"/\* return _(\d+); \*/", l) for l in body) if m)
+        names = sorted({v.rsplit("_", 1)[0] for v, _ in inputs})
+        assert len(names) == 2 and not outputs
+        a, b = ([v for v, _ in inputs if v.startswith(n + "_")] for n in names)
+        assert len(a) == len(b)
+        pre = "true"
+        equal = ", ".join(f"{x} = {y}" for x, y in zip(a, b))
+        differ = ", ".join(f"{x} <u {y}, {y} <u {x}" for x, y in zip(a, b))
+        post = [f"or [ and [ {ret} = 0@8, {equal} ], and [ {ret} = 255@8, or [ {differ} ] ] ]"]
+    elif kind == "cmov":     # mlk_ct_cmov_zero: r := x if b = 0, r unchanged otherwise
+        (cond, _), = scalars
+        cells = [v for v, _ in outputs]
+        x = sorted((v for v, _ in inputs if v not in cells), key=lambda v: int(v.rsplit("_", 1)[1]))
+        assert len(cells) == len(x) and {v for v, _ in inputs} == set(cells) | set(x)
+        ghosts, gtype = [(f"g{j}", cells[j]) for j in range(len(cells))], "uint8"
+        inputs = scalars + inputs
+        pre = "true"
+        post = [f"or [ and [ {cond} = 0@8, " + ", ".join(f"{r} = {y}" for r, y in zip(cells, x)) + " ], "
+                f"and [ 0@8 <u {cond}, " + ", ".join(f"{r} = g{j}" for j, r in enumerate(cells)) + " ] ]"]
+    elif kind in ("cbd2", "cbd3"):   # SamplePolyCBD_eta, without the final mod q (mlkem-native keeps |f_i| <= eta)
+        eta = int(kind[-1])
+        data, coeffs = [v for v, _ in inputs], [v for v, _ in outputs]
+        size = {"uint8": 8, "uint32": 32}[inputs[0][1]]
+        assert {t for _, t in inputs} == {inputs[0][1]}
+        assert len(coeffs) == 256 and len(data) * size == 512 * eta, (len(coeffs), len(data))
+        pre = "true"
+        post = [cbd_spec(coeffs[i], data, i, eta, size) for i in range(256)]
+    elif kind in ("add", "sub"):     # r := r + b, r := r - b, given that every result fits in int16 (as CBMC requires)
+        cells = [v for v, _ in outputs]
+        b = sorted((v for v, _ in inputs if v not in cells), key=lambda v: int(v.rsplit("_", 1)[1]))
+        assert len(cells) == 256 and len(b) == 256 and {v for v, _ in inputs} == set(cells) | set(b)
+        ghosts = [(f"x{j}", cells[j]) for j in range(256)]
+        op = "+" if kind == "add" else "-"
+        val = lambda j, a=None: f"((sext {a or f'x{j}'} 16) {op} (sext {b[j]} 16))"
+        pre = ", ".join(f"(-32768)@32 <=s {val(j, cells[j])}, {val(j, cells[j])} <=s 32767@32" for j in range(256))
+        post = [f"(sext {cells[j]} 16) = {val(j)}" for j in range(256)]
+    elif kind in ("reduce", "tomont"):
         # In place: ghosts x_j keep the input values; the postcondition relates them to the final r_j.
         cells = [v for v, _ in inputs]
         assert len(cells) == 256 and [v for v, _ in outputs] == cells
@@ -170,7 +241,7 @@ def generate(kind, src, out):
         f"(* mlkem-native, {kind}, translated by gcc2cryptoline; spec from FIPS 203 *)",
         f"proc main ({params}) =",
         "{", "  true", "  &&", f"  and [ {pre} ]" if pre != "true" else "  true", "}",
-        *([f"ghost {', '.join(g + '@int16' for g, _ in ghosts)} : "
+        *([f"ghost {', '.join(g + '@' + gtype for g, _ in ghosts)} : "
            f"and [ {', '.join(f'{g} = {c}' for g, c in ghosts)} ] && and [ {', '.join(f'{g} = {c}' for g, c in ghosts)} ];"]
           if ghosts else []),
         *body,

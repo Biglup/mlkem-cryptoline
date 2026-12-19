@@ -90,6 +90,20 @@ the input polynomial modulo (q, X^(256/2^L) − ζ^e). As one program, its algeb
 Compress_d(x) = ⌊(2^(d+1) x + q) / 2q⌋ mod 2^d and Decompress_d(y) = ⌊(2qy + 2^d) / 2^(d+1)⌋. In
 ByteEncode_d, bit d·j + i of the output is bit i of coefficient j.
 
+### Sampling, addition and constant-time helpers
+
+| Function | Property, for all inputs | Proof | Time |
+|---|---|---|---|
+| poly_cbd2, poly_cbd3 | output = SamplePolyCBD_η(bytes), FIPS 203 Algorithm 8, without the final reduction mod q (\|f_i\| ≤ η) | `proofs/c/g_cbd2.cl`, `g_cbd3.cl` | < 1 s, 1 s |
+| poly_add, poly_sub | r = r ± b, given that every result fits in int16 | `proofs/c/g_poly_add.cl`, `g_poly_sub.cl` | < 1 s |
+| ct_memcmp (1088 bytes, the ML-KEM-768 ciphertext) | returns 0 if the strings are equal and 0xFF otherwise | `proofs/c/g_ct_memcmp.cl` | 3 s |
+| ct_cmov_zero (32 bytes) | r := x if b = 0, otherwise r is unchanged | `proofs/c/g_ct_cmov_zero.cl` | < 1 s |
+
+mlkem-native's CBMC contracts already state the results of poly_add, poly_sub, ct_memcmp and ct_cmov_zero; these
+proofs check them again with a different tool. For SamplePolyCBD the contracts state only |f_i| ≤ η. The two
+constant-time helpers are built from XORs and value barriers, so they exercise the adjustments below. Times from a
+2-core x86_64 run; the full run in `logs/` predates these proofs.
+
 ### Adjustments to the translation
 
 The generators keep every translated instruction, with the following exceptions.
@@ -98,8 +112,8 @@ The generators keep every translated instruction, with the following exceptions.
 |---|---|---|
 | `umul`, `uadd`, `usub` → `mull`, `adds`, `subb` | GCC narrows the arithmetic to unsigned 16- or 32-bit operations, which wrap by definition; the translator's checked forms would require no overflow | — |
 | Bridges, each asserted (proved by the range engine), then assumed by the algebra engine: after a signed split by 16 (Montgomery), the discarded low half is 0; a 16-bit sum or difference cast back to int16 equals the integer expression; a Montgomery result narrowed from int32 to int16 keeps its value | the algebra engine cannot see through truncating casts | — |
-| XOR restored from the translator's comment (`/* x = a ^ b; */`) | the translator skips XOR; used by the constant-time select in poly_reduce | m_reduce_free_xor |
-| Value barrier `asm volatile("" : "+r"(b))` restored as `mov` | the translator leaves inline asm as a comment; used by poly_frommsg | m_frommsg_free_barrier |
+| XOR restored from the translator's comment (`/* x = a ^ b; */`), typed from its operands when it feeds another XOR | the translator skips XOR; used by poly_reduce's constant-time select, ct_memcmp and ct_cmov_zero | m_reduce_free_xor |
+| Value barrier `asm volatile("" : "+r"(b))` restored as `mov` | the translator leaves inline asm as a comment; used by poly_frommsg, ct_memcmp and ct_cmov_zero | m_frommsg_free_barrier |
 | `shl` of an `ssplit` low half retyped int32 → uint32 | cv rejects the translator's signed annotation; same bits, every use is a cast | — |
 | Base multiplication: the k loads of `c->vec[k].coeffs[0]` named from the source | left untranslated, as free inputs | — |
 
@@ -137,7 +151,7 @@ Reduce and tomont are proved with both translations, against the same specificat
   unroll the outer loop.
 - aarch64 NTT, inverse NTT, mulcache, base multiplication and rej_uniform; x86_64 AVX2; ppc64le; riscv64.
 - That mlkem-native's dispatch selects each assembly routine is read from the source.
-- Sampling, Keccak, and the KEM-level functions.
+- Rejection sampling (SampleNTT, poly_rej_uniform), Keccak, matrix generation, and the KEM-level functions.
 
 ## Environments
 
