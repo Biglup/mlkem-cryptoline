@@ -1,0 +1,59 @@
+name: verify
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Run every proof and control (about 2 h)"
+        type: boolean
+        default: false
+
+jobs:
+  quick:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Committed proofs match the generators
+        run: |
+          sudo apt-get install -y -qq python3-pyparsing
+          make check-generated
+      - uses: docker/setup-buildx-action@v3
+      - name: Build CryptoLine (pinned)
+        uses: docker/build-push-action@v6
+        with:
+          context: docker
+          file: docker/cryptoline.Dockerfile
+          tags: mlkem-cryptoline
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Quick proofs and controls
+        run: make quick J=4 CPUS=4
+
+  full:
+    if: github.event_name == 'workflow_dispatch' && inputs.full
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: docker/setup-buildx-action@v3
+      - name: Build CryptoLine (pinned)
+        uses: docker/build-push-action@v6
+        with:
+          context: docker
+          file: docker/cryptoline.Dockerfile
+          tags: mlkem-cryptoline
+          load: true
+          cache-from: type=gha
+      - name: Every proof and control
+        run: make logs J=4 CPUS=4 MEM=14g
+      - uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: logs/

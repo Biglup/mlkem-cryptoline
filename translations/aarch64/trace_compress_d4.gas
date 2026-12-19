@@ -1,0 +1,136 @@
+mlk_poly_compress_d4_aarch64_asm:
+# x0 = 0xaaaaea9d0230
+# x1 = 0xaaaaea9d0030
+# x2 = 0x0
+# x3 = 0x0
+# x4 = 0x8080808080000000
+# x5 = 0x3d53500000000000
+# x6 = 0x80d0d3bd
+# x7 = 0x34645f
+	#! -> SP = 0xffffd478cb80
+	mov	w3, #0x9d8                 	// #2520
+	dup	v24.8h, w3
+	movi	v25.16b, #0x8
+	mov	x2, #0x4                   	// #4
+	ldp	q0, q1, [x1], #128                          #! EA = Lx1_0x000; Value = 0x0bf001060234034c 0x03210c5808de0314
+	ldp	q2, q3, [x1, #-96]                          #! EA = Lx1_0x020; Value = 0x0234072003ce0c98 0x066a0251049503b6
+	ldp	q4, q5, [x1, #-64]                          #! EA = Lx1_0x040; Value = 0x00d5073204430a11 0x089201b10ad00270
+	ldp	q6, q7, [x1, #-32]                          #! EA = Lx1_0x060; Value = 0x0b7d039700e90ac2 0x011308d004570a08
+	sqdmulh	v0.8h, v0.8h, v24.8h
+	sqdmulh	v1.8h, v1.8h, v24.8h
+	sqdmulh	v2.8h, v2.8h, v24.8h
+	sqdmulh	v3.8h, v3.8h, v24.8h
+	sqdmulh	v4.8h, v4.8h, v24.8h
+	sqdmulh	v5.8h, v5.8h, v24.8h
+	sqdmulh	v6.8h, v6.8h, v24.8h
+	sqdmulh	v7.8h, v7.8h, v24.8h
+	uzp1	v16.16b, v0.16b, v1.16b
+	uzp1	v17.16b, v2.16b, v3.16b
+	uzp1	v20.16b, v16.16b, v17.16b
+	uzp2	v21.16b, v16.16b, v17.16b
+	uzp1	v18.16b, v4.16b, v5.16b
+	uzp1	v19.16b, v6.16b, v7.16b
+	uzp1	v22.16b, v18.16b, v19.16b
+	uzp2	v23.16b, v18.16b, v19.16b
+	add	v20.16b, v20.16b, v25.16b
+	add	v21.16b, v21.16b, v25.16b
+	sri	v21.16b, v20.16b, #4
+	add	v22.16b, v22.16b, v25.16b
+	add	v23.16b, v23.16b, v25.16b
+	sri	v23.16b, v22.16b, #4
+	st1	{v21.16b}, [x0], #16                        #! EA = Lx0_0x000
+	st1	{v23.16b}, [x0], #16                        #! EA = Lx0_0x010
+	subs	x2, x2, #0x1
+	#cbnz	x2, 0xaaaaea9b5284 <mlk_poly_compress_d4_aarch64_asm+16>
+	ldp	q0, q1, [x1], #128                          #! EA = Lx1_0x080; Value = 0x098d063c023d03bc 0x07f90c92098608ba
+	ldp	q2, q3, [x1, #-96]                          #! EA = Lx1_0x0a0; Value = 0x0ce205c10b9f037c 0x063c0c4907810b07
+	ldp	q4, q5, [x1, #-64]                          #! EA = Lx1_0x0c0; Value = 0x0b800a080aaa028f 0x041707820c840172
+	ldp	q6, q7, [x1, #-32]                          #! EA = Lx1_0x0e0; Value = 0x014f029109b40841 0x05de0132090a0a10
+	sqdmulh	v0.8h, v0.8h, v24.8h
+	sqdmulh	v1.8h, v1.8h, v24.8h
+	sqdmulh	v2.8h, v2.8h, v24.8h
+	sqdmulh	v3.8h, v3.8h, v24.8h
+	sqdmulh	v4.8h, v4.8h, v24.8h
+	sqdmulh	v5.8h, v5.8h, v24.8h
+	sqdmulh	v6.8h, v6.8h, v24.8h
+	sqdmulh	v7.8h, v7.8h, v24.8h
+	uzp1	v16.16b, v0.16b, v1.16b
+	uzp1	v17.16b, v2.16b, v3.16b
+	uzp1	v20.16b, v16.16b, v17.16b
+	uzp2	v21.16b, v16.16b, v17.16b
+	uzp1	v18.16b, v4.16b, v5.16b
+	uzp1	v19.16b, v6.16b, v7.16b
+	uzp1	v22.16b, v18.16b, v19.16b
+	uzp2	v23.16b, v18.16b, v19.16b
+	add	v20.16b, v20.16b, v25.16b
+	add	v21.16b, v21.16b, v25.16b
+	sri	v21.16b, v20.16b, #4
+	add	v22.16b, v22.16b, v25.16b
+	add	v23.16b, v23.16b, v25.16b
+	sri	v23.16b, v22.16b, #4
+	st1	{v21.16b}, [x0], #16                        #! EA = Lx0_0x020
+	st1	{v23.16b}, [x0], #16                        #! EA = Lx0_0x030
+	subs	x2, x2, #0x1
+	#cbnz	x2, 0xaaaaea9b5284 <mlk_poly_compress_d4_aarch64_asm+16>
+	ldp	q0, q1, [x1], #128                          #! EA = Lx1_0x100; Value = 0x0c2801600715067a 0x0c4a00ca07bc05f5
+	ldp	q2, q3, [x1, #-96]                          #! EA = Lx1_0x120; Value = 0x0047061208040b3c 0x00420c130c490bb8
+	ldp	q4, q5, [x1, #-64]                          #! EA = Lx1_0x140; Value = 0x0c03087402800669 0x088d06a90863043c
+	ldp	q6, q7, [x1, #-32]                          #! EA = Lx1_0x160; Value = 0x097c011f048e0648 0x07f2052401380c82
+	sqdmulh	v0.8h, v0.8h, v24.8h
+	sqdmulh	v1.8h, v1.8h, v24.8h
+	sqdmulh	v2.8h, v2.8h, v24.8h
+	sqdmulh	v3.8h, v3.8h, v24.8h
+	sqdmulh	v4.8h, v4.8h, v24.8h
+	sqdmulh	v5.8h, v5.8h, v24.8h
+	sqdmulh	v6.8h, v6.8h, v24.8h
+	sqdmulh	v7.8h, v7.8h, v24.8h
+	uzp1	v16.16b, v0.16b, v1.16b
+	uzp1	v17.16b, v2.16b, v3.16b
+	uzp1	v20.16b, v16.16b, v17.16b
+	uzp2	v21.16b, v16.16b, v17.16b
+	uzp1	v18.16b, v4.16b, v5.16b
+	uzp1	v19.16b, v6.16b, v7.16b
+	uzp1	v22.16b, v18.16b, v19.16b
+	uzp2	v23.16b, v18.16b, v19.16b
+	add	v20.16b, v20.16b, v25.16b
+	add	v21.16b, v21.16b, v25.16b
+	sri	v21.16b, v20.16b, #4
+	add	v22.16b, v22.16b, v25.16b
+	add	v23.16b, v23.16b, v25.16b
+	sri	v23.16b, v22.16b, #4
+	st1	{v21.16b}, [x0], #16                        #! EA = Lx0_0x040
+	st1	{v23.16b}, [x0], #16                        #! EA = Lx0_0x050
+	subs	x2, x2, #0x1
+	#cbnz	x2, 0xaaaaea9b5284 <mlk_poly_compress_d4_aarch64_asm+16>
+	ldp	q0, q1, [x1], #128                          #! EA = Lx1_0x180; Value = 0x0c01048906110a4c 0x01dc03cc00bf01ca
+	ldp	q2, q3, [x1, #-96]                          #! EA = Lx1_0x1a0; Value = 0x0c9201500a67008e 0x09d203a00ae202cd
+	ldp	q4, q5, [x1, #-64]                          #! EA = Lx1_0x1c0; Value = 0x0bc5081c02f20602 0x048207e201c60370
+	ldp	q6, q7, [x1, #-32]                          #! EA = Lx1_0x1e0; Value = 0x06a309bd0ab6018a 0x031904840c4f05a2
+	sqdmulh	v0.8h, v0.8h, v24.8h
+	sqdmulh	v1.8h, v1.8h, v24.8h
+	sqdmulh	v2.8h, v2.8h, v24.8h
+	sqdmulh	v3.8h, v3.8h, v24.8h
+	sqdmulh	v4.8h, v4.8h, v24.8h
+	sqdmulh	v5.8h, v5.8h, v24.8h
+	sqdmulh	v6.8h, v6.8h, v24.8h
+	sqdmulh	v7.8h, v7.8h, v24.8h
+	uzp1	v16.16b, v0.16b, v1.16b
+	uzp1	v17.16b, v2.16b, v3.16b
+	uzp1	v20.16b, v16.16b, v17.16b
+	uzp2	v21.16b, v16.16b, v17.16b
+	uzp1	v18.16b, v4.16b, v5.16b
+	uzp1	v19.16b, v6.16b, v7.16b
+	uzp1	v22.16b, v18.16b, v19.16b
+	uzp2	v23.16b, v18.16b, v19.16b
+	add	v20.16b, v20.16b, v25.16b
+	add	v21.16b, v21.16b, v25.16b
+	sri	v21.16b, v20.16b, #4
+	add	v22.16b, v22.16b, v25.16b
+	add	v23.16b, v23.16b, v25.16b
+	sri	v23.16b, v22.16b, #4
+	st1	{v21.16b}, [x0], #16                        #! EA = Lx0_0x060
+	st1	{v23.16b}, [x0], #16                        #! EA = Lx0_0x070
+	subs	x2, x2, #0x1
+	#cbnz	x2, 0xaaaaea9b5284 <mlk_poly_compress_d4_aarch64_asm+16>
+	#! <- SP = 0xffffd478cb80
+	#ret

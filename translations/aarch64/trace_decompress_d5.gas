@@ -1,0 +1,208 @@
+mlk_poly_decompress_d5_aarch64_asm:
+# x0 = 0xaaaad3b20030
+# x1 = 0xaaaad3b20230
+# x2 = 0xaaaad3b062e0
+# x3 = 0x0
+# x4 = 0x8080800000000000
+# x5 = 0x0
+# x6 = 0x80
+# x7 = 0x35645f7373
+	#! -> SP = 0xffffde0721f0
+	ld1	{v16.16b-v19.16b}, [x2], #64                #! EA = Lx2_0x000; Value = 0x00 0x01 0x00 0x01 0x01 0x02 0x01 0x02 0x02 0x03 0x03 0x04 0x03 0x04 0x04 0x05
+	ld1	{v20.16b-v21.16b}, [x2], #32                #! EA = Lx2_0x040; Value = 0x07 0x00 0x02 0x00 0x05 0x00 0x00 0x00 0x03 0x00 0x06 0x00 0x01 0x00 0x04 0x00
+	ld1	{v22.16b}, [x2]                             #! EA = Lx2_0x060; Value = 0x08 0x68 0x08 0x68 0x08 0x68 0x08 0x68 0x08 0x68 0x08 0x68 0x08 0x68 0x08 0x68
+	mov	x3, #0x8                   	// #8
+	add	x4, x1, #0x4
+	ld1	{v0.16b}, [x1]                              #! EA = Lx1_0x000; Value = 0x94 0x0e 0xea 0x29 0x55 0xb2 0x1c 0x1c 0x92 0xf3 0xf8 0x42 0x58 0xee 0x6b 0x19
+	ld1	{v1.16b}, [x4]                              #! EA = Lx1_0x004; Value = 0x55 0xb2 0x1c 0x1c 0x92 0xf3 0xf8 0x42 0x58 0xee 0x6b 0x19 0x73 0x7f 0x20 0xdb
+	add	x1, x1, #0x14
+	tbl	v2.16b, {v0.16b}, v16.16b
+	ushl	v2.8h, v2.8h, v20.8h
+	and	v2.16b, v2.16b, v21.16b
+	tbl	v3.16b, {v0.16b}, v17.16b
+	ushl	v3.8h, v3.8h, v20.8h
+	and	v3.16b, v3.16b, v21.16b
+	tbl	v4.16b, {v0.16b}, v18.16b
+	ushl	v4.8h, v4.8h, v20.8h
+	and	v4.16b, v4.16b, v21.16b
+	tbl	v5.16b, {v1.16b}, v19.16b
+	ushl	v5.8h, v5.8h, v20.8h
+	and	v5.16b, v5.16b, v21.16b
+	sqrdmulh	v2.8h, v2.8h, v22.8h
+	sqrdmulh	v3.8h, v3.8h, v22.8h
+	sqrdmulh	v4.8h, v4.8h, v22.8h
+	sqrdmulh	v5.8h, v5.8h, v22.8h
+	stp	q2, q3, [x0], #64                           #! EA = Lx0_0x000
+	stp	q4, q5, [x0, #-32]                          #! EA = Lx0_0x020
+	subs	x3, x3, #0x1
+	#cbnz	x3, 0xaaaad3b05538 <mlk_poly_decompress_d5_aarch64_asm+16>
+	add	x4, x1, #0x4
+	ld1	{v0.16b}, [x1]                              #! EA = Lx1_0x014; Value = 0x6e 0x42 0x85 0x85 0x97 0x92 0xc4 0xd3 0xf8 0x8c 0xca 0x40 0x5e 0x0c 0x42 0x0a
+	ld1	{v1.16b}, [x4]                              #! EA = Lx1_0x018; Value = 0x97 0x92 0xc4 0xd3 0xf8 0x8c 0xca 0x40 0x5e 0x0c 0x42 0x0a 0x54 0xae 0x9a 0x2b
+	add	x1, x1, #0x14
+	tbl	v2.16b, {v0.16b}, v16.16b
+	ushl	v2.8h, v2.8h, v20.8h
+	and	v2.16b, v2.16b, v21.16b
+	tbl	v3.16b, {v0.16b}, v17.16b
+	ushl	v3.8h, v3.8h, v20.8h
+	and	v3.16b, v3.16b, v21.16b
+	tbl	v4.16b, {v0.16b}, v18.16b
+	ushl	v4.8h, v4.8h, v20.8h
+	and	v4.16b, v4.16b, v21.16b
+	tbl	v5.16b, {v1.16b}, v19.16b
+	ushl	v5.8h, v5.8h, v20.8h
+	and	v5.16b, v5.16b, v21.16b
+	sqrdmulh	v2.8h, v2.8h, v22.8h
+	sqrdmulh	v3.8h, v3.8h, v22.8h
+	sqrdmulh	v4.8h, v4.8h, v22.8h
+	sqrdmulh	v5.8h, v5.8h, v22.8h
+	stp	q2, q3, [x0], #64                           #! EA = Lx0_0x040
+	stp	q4, q5, [x0, #-32]                          #! EA = Lx0_0x060
+	subs	x3, x3, #0x1
+	#cbnz	x3, 0xaaaad3b05538 <mlk_poly_decompress_d5_aarch64_asm+16>
+	add	x4, x1, #0x4
+	ld1	{v0.16b}, [x1]                              #! EA = Lx1_0x028; Value = 0x27 0xcd 0xfc 0x5f 0xe3 0x86 0x55 0x24 0x54 0xb5 0x51 0xb4 0x06 0xf6 0x5b 0x0c
+	ld1	{v1.16b}, [x4]                              #! EA = Lx1_0x02c; Value = 0xe3 0x86 0x55 0x24 0x54 0xb5 0x51 0xb4 0x06 0xf6 0x5b 0x0c 0x44 0xa4 0xa0 0xe8
+	add	x1, x1, #0x14
+	tbl	v2.16b, {v0.16b}, v16.16b
+	ushl	v2.8h, v2.8h, v20.8h
+	and	v2.16b, v2.16b, v21.16b
+	tbl	v3.16b, {v0.16b}, v17.16b
+	ushl	v3.8h, v3.8h, v20.8h
+	and	v3.16b, v3.16b, v21.16b
+	tbl	v4.16b, {v0.16b}, v18.16b
+	ushl	v4.8h, v4.8h, v20.8h
+	and	v4.16b, v4.16b, v21.16b
+	tbl	v5.16b, {v1.16b}, v19.16b
+	ushl	v5.8h, v5.8h, v20.8h
+	and	v5.16b, v5.16b, v21.16b
+	sqrdmulh	v2.8h, v2.8h, v22.8h
+	sqrdmulh	v3.8h, v3.8h, v22.8h
+	sqrdmulh	v4.8h, v4.8h, v22.8h
+	sqrdmulh	v5.8h, v5.8h, v22.8h
+	stp	q2, q3, [x0], #64                           #! EA = Lx0_0x080
+	stp	q4, q5, [x0, #-32]                          #! EA = Lx0_0x0a0
+	subs	x3, x3, #0x1
+	#cbnz	x3, 0xaaaad3b05538 <mlk_poly_decompress_d5_aarch64_asm+16>
+	add	x4, x1, #0x4
+	ld1	{v0.16b}, [x1]                              #! EA = Lx1_0x03c; Value = 0x1b 0xdc 0x0c 0xc3 0x57 0x7a 0x4b 0xda 0x83 0x1a 0xc8 0x29 0xed 0x17 0xb0 0x6c
+	ld1	{v1.16b}, [x4]                              #! EA = Lx1_0x040; Value = 0x57 0x7a 0x4b 0xda 0x83 0x1a 0xc8 0x29 0xed 0x17 0xb0 0x6c 0x9f 0x8e 0xef 0x1f
+	add	x1, x1, #0x14
+	tbl	v2.16b, {v0.16b}, v16.16b
+	ushl	v2.8h, v2.8h, v20.8h
+	and	v2.16b, v2.16b, v21.16b
+	tbl	v3.16b, {v0.16b}, v17.16b
+	ushl	v3.8h, v3.8h, v20.8h
+	and	v3.16b, v3.16b, v21.16b
+	tbl	v4.16b, {v0.16b}, v18.16b
+	ushl	v4.8h, v4.8h, v20.8h
+	and	v4.16b, v4.16b, v21.16b
+	tbl	v5.16b, {v1.16b}, v19.16b
+	ushl	v5.8h, v5.8h, v20.8h
+	and	v5.16b, v5.16b, v21.16b
+	sqrdmulh	v2.8h, v2.8h, v22.8h
+	sqrdmulh	v3.8h, v3.8h, v22.8h
+	sqrdmulh	v4.8h, v4.8h, v22.8h
+	sqrdmulh	v5.8h, v5.8h, v22.8h
+	stp	q2, q3, [x0], #64                           #! EA = Lx0_0x0c0
+	stp	q4, q5, [x0, #-32]                          #! EA = Lx0_0x0e0
+	subs	x3, x3, #0x1
+	#cbnz	x3, 0xaaaad3b05538 <mlk_poly_decompress_d5_aarch64_asm+16>
+	add	x4, x1, #0x4
+	ld1	{v0.16b}, [x1]                              #! EA = Lx1_0x050; Value = 0x66 0x5b 0x31 0x7d 0xcd 0x1a 0xe1 0x83 0x21 0x26 0x2d 0xed 0x6e 0x9c 0xff 0x36
+	ld1	{v1.16b}, [x4]                              #! EA = Lx1_0x054; Value = 0xcd 0x1a 0xe1 0x83 0x21 0x26 0x2d 0xed 0x6e 0x9c 0xff 0x36 0x80 0x58 0x03 0x9b
+	add	x1, x1, #0x14
+	tbl	v2.16b, {v0.16b}, v16.16b
+	ushl	v2.8h, v2.8h, v20.8h
+	and	v2.16b, v2.16b, v21.16b
+	tbl	v3.16b, {v0.16b}, v17.16b
+	ushl	v3.8h, v3.8h, v20.8h
+	and	v3.16b, v3.16b, v21.16b
+	tbl	v4.16b, {v0.16b}, v18.16b
+	ushl	v4.8h, v4.8h, v20.8h
+	and	v4.16b, v4.16b, v21.16b
+	tbl	v5.16b, {v1.16b}, v19.16b
+	ushl	v5.8h, v5.8h, v20.8h
+	and	v5.16b, v5.16b, v21.16b
+	sqrdmulh	v2.8h, v2.8h, v22.8h
+	sqrdmulh	v3.8h, v3.8h, v22.8h
+	sqrdmulh	v4.8h, v4.8h, v22.8h
+	sqrdmulh	v5.8h, v5.8h, v22.8h
+	stp	q2, q3, [x0], #64                           #! EA = Lx0_0x100
+	stp	q4, q5, [x0, #-32]                          #! EA = Lx0_0x120
+	subs	x3, x3, #0x1
+	#cbnz	x3, 0xaaaad3b05538 <mlk_poly_decompress_d5_aarch64_asm+16>
+	add	x4, x1, #0x4
+	ld1	{v0.16b}, [x1]                              #! EA = Lx1_0x064; Value = 0xe3 0xf6 0xa7 0x18 0xe2 0xd1 0x15 0x69 0x8a 0x06 0x3a 0x0a 0xa7 0x71 0xc1 0x36
+	ld1	{v1.16b}, [x4]                              #! EA = Lx1_0x068; Value = 0xe2 0xd1 0x15 0x69 0x8a 0x06 0x3a 0x0a 0xa7 0x71 0xc1 0x36 0xc5 0xae 0x18 0xea
+	add	x1, x1, #0x14
+	tbl	v2.16b, {v0.16b}, v16.16b
+	ushl	v2.8h, v2.8h, v20.8h
+	and	v2.16b, v2.16b, v21.16b
+	tbl	v3.16b, {v0.16b}, v17.16b
+	ushl	v3.8h, v3.8h, v20.8h
+	and	v3.16b, v3.16b, v21.16b
+	tbl	v4.16b, {v0.16b}, v18.16b
+	ushl	v4.8h, v4.8h, v20.8h
+	and	v4.16b, v4.16b, v21.16b
+	tbl	v5.16b, {v1.16b}, v19.16b
+	ushl	v5.8h, v5.8h, v20.8h
+	and	v5.16b, v5.16b, v21.16b
+	sqrdmulh	v2.8h, v2.8h, v22.8h
+	sqrdmulh	v3.8h, v3.8h, v22.8h
+	sqrdmulh	v4.8h, v4.8h, v22.8h
+	sqrdmulh	v5.8h, v5.8h, v22.8h
+	stp	q2, q3, [x0], #64                           #! EA = Lx0_0x140
+	stp	q4, q5, [x0, #-32]                          #! EA = Lx0_0x160
+	subs	x3, x3, #0x1
+	#cbnz	x3, 0xaaaad3b05538 <mlk_poly_decompress_d5_aarch64_asm+16>
+	add	x4, x1, #0x4
+	ld1	{v0.16b}, [x1]                              #! EA = Lx1_0x078; Value = 0x2f 0x18 0x69 0xe2 0xf2 0xcc 0xa1 0x99 0xda 0xa6 0x6c 0x4c 0x72 0x42 0x35 0xf7
+	ld1	{v1.16b}, [x4]                              #! EA = Lx1_0x07c; Value = 0xf2 0xcc 0xa1 0x99 0xda 0xa6 0x6c 0x4c 0x72 0x42 0x35 0xf7 0x07 0xfb 0x29 0x56
+	add	x1, x1, #0x14
+	tbl	v2.16b, {v0.16b}, v16.16b
+	ushl	v2.8h, v2.8h, v20.8h
+	and	v2.16b, v2.16b, v21.16b
+	tbl	v3.16b, {v0.16b}, v17.16b
+	ushl	v3.8h, v3.8h, v20.8h
+	and	v3.16b, v3.16b, v21.16b
+	tbl	v4.16b, {v0.16b}, v18.16b
+	ushl	v4.8h, v4.8h, v20.8h
+	and	v4.16b, v4.16b, v21.16b
+	tbl	v5.16b, {v1.16b}, v19.16b
+	ushl	v5.8h, v5.8h, v20.8h
+	and	v5.16b, v5.16b, v21.16b
+	sqrdmulh	v2.8h, v2.8h, v22.8h
+	sqrdmulh	v3.8h, v3.8h, v22.8h
+	sqrdmulh	v4.8h, v4.8h, v22.8h
+	sqrdmulh	v5.8h, v5.8h, v22.8h
+	stp	q2, q3, [x0], #64                           #! EA = Lx0_0x180
+	stp	q4, q5, [x0, #-32]                          #! EA = Lx0_0x1a0
+	subs	x3, x3, #0x1
+	#cbnz	x3, 0xaaaad3b05538 <mlk_poly_decompress_d5_aarch64_asm+16>
+	add	x4, x1, #0x4
+	ld1	{v0.16b}, [x1]                              #! EA = Lx1_0x08c; Value = 0xa6 0xee 0x34 0xe4 0x18 0xf7 0x02 0xdf 0xec 0xb1 0xfe 0x41 0x6c 0x7a 0x55 0xc6
+	ld1	{v1.16b}, [x4]                              #! EA = Lx1_0x090; Value = 0x18 0xf7 0x02 0xdf 0xec 0xb1 0xfe 0x41 0x6c 0x7a 0x55 0xc6 0xa5 0x6c 0xf3 0xec
+	add	x1, x1, #0x14
+	tbl	v2.16b, {v0.16b}, v16.16b
+	ushl	v2.8h, v2.8h, v20.8h
+	and	v2.16b, v2.16b, v21.16b
+	tbl	v3.16b, {v0.16b}, v17.16b
+	ushl	v3.8h, v3.8h, v20.8h
+	and	v3.16b, v3.16b, v21.16b
+	tbl	v4.16b, {v0.16b}, v18.16b
+	ushl	v4.8h, v4.8h, v20.8h
+	and	v4.16b, v4.16b, v21.16b
+	tbl	v5.16b, {v1.16b}, v19.16b
+	ushl	v5.8h, v5.8h, v20.8h
+	and	v5.16b, v5.16b, v21.16b
+	sqrdmulh	v2.8h, v2.8h, v22.8h
+	sqrdmulh	v3.8h, v3.8h, v22.8h
+	sqrdmulh	v4.8h, v4.8h, v22.8h
+	sqrdmulh	v5.8h, v5.8h, v22.8h
+	stp	q2, q3, [x0], #64                           #! EA = Lx0_0x1c0
+	stp	q4, q5, [x0, #-32]                          #! EA = Lx0_0x1e0
+	subs	x3, x3, #0x1
+	#cbnz	x3, 0xaaaad3b05538 <mlk_poly_decompress_d5_aarch64_asm+16>
+	#! <- SP = 0xffffde0721f0
+	#ret

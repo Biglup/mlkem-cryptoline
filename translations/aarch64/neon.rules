@@ -1,0 +1,30 @@
+# Rules for to_zdsl.py, used together with CryptoLine's shipped scripts/aarch64.rules (passed second, so these take
+# priority). They cover what mlkem-native's poly_reduce and poly_tomont need beyond the shipped rules; the shipped
+# rules translate sqdmulh, sqrdmulh, srshr, mul and add on .8h. Vector registers hold eight int16 lanes.
+
+# routine labels; pointer and loop-counter updates do not touch data (the trace fixes the path)
+#! mlk_poly_reduce_aarch64_asm: -> nop
+#! mlk_poly_tomont_aarch64_asm: -> nop
+#! sub x$1c, x$2c, #$3c -> nop
+#! subs x$1c, x$2c, #$3c -> nop
+
+# one q register: eight int16 lanes
+#! ldr q$1c, $2ea -> mov %v$1c [$2ea[+0],$2ea[+2],$2ea[+4],$2ea[+6],$2ea[+8],$2ea[+10],$2ea[+12],$2ea[+14]]
+#! ldur q$1c, $2ea -> mov %v$1c [$2ea[+0],$2ea[+2],$2ea[+4],$2ea[+6],$2ea[+8],$2ea[+10],$2ea[+12],$2ea[+14]]
+#! str q$1c, $2ea -> mov [$2ea[+0],$2ea[+2],$2ea[+4],$2ea[+6],$2ea[+8],$2ea[+10],$2ea[+12],$2ea[+14]] %v$1c
+#! stur q$1c, $2ea -> mov [$2ea[+0],$2ea[+2],$2ea[+4],$2ea[+6],$2ea[+8],$2ea[+10],$2ea[+12],$2ea[+14]] %v$1c
+
+# dup of a w register (set by the shipped `mov` rule as uint64): its low 16 bits in every lane
+#! dup $1v.8h, $2v -> cast dup16@int16 $2v; broadcast %$1v 8 [dup16]
+
+#! and $1v.16b, $2v.16b, $3v.16b -> and %$1v@int16[8] %$2v %$3v
+#! sshr $1v.8h, $2v.8h, #$3c -> spl %ssh %dc %$2v $3c; vpc %$1v@int16[8] %ssh
+
+# mls subtracts the low 16 bits of the product with wraparound, as the hardware does; Barrett reduction relies on
+# it. The shipped rule subtracts the unsigned low half of `mull` from the signed lanes with `sub`: cv rejects the
+# mixed lane types, and with the types fixed `sub` must not overflow. This is the form of the lab's
+# examples/pqclean/kyber768/aarch64 rules.
+#! mls $1v.8h, $2v.8h, $3v.h\[$4c\] -> broadcast %mls 8 [%$3v[$4c]]; mull %mdc %mls %$2v %mls;\ncast %mls@int16[8] %mls; subc %mdc %$1v %$1v %mls
+# mul keeps the low 16 bits of the product (Montgomery's a * q^-1 mod 2^16), as in the lab's
+# examples/pqclean/kyber768/aarch64 rules. The shipped rule uses `mul`, which cv requires not to overflow.
+#! mul $1v.8h, $2v.8h, $3v.8h -> mull %mdc %$1v %$2v %$3v; cast %$1v@int16[8] %$1v
