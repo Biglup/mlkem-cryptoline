@@ -182,4 +182,5 @@ fail or the file fail to parse.
 | CryptoLine `aarch64.rules` | No rules for q-register loads and stores, `dup .8h`, `sshr .8h`, or the byte permutations listed above | by design: rules are expected in the trace header |
 
 The workarounds are in [Adjustments to the translation](#adjustments-to-the-translation) and
-`translations/aarch64/neon.rules`.
+`translations/aarch64/neon.rules`. Observations on gcc2cryptoline's OCaml translator, which gives the second
+translation of the C code, are in [COMPARISON.md](COMPARISON.md#ocaml-translator-issues).

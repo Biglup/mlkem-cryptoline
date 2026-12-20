@@ -29,6 +29,10 @@ operation overflows, except where C or the hardware defines wraparound.
 Each proof also has a deliberately broken copy that CryptoLine must reject; all 49 are rejected
 ([CONTROLS.md](CONTROLS.md)). The properties, method and run times are in [RESULTS.md](RESULTS.md).
 
+The C proofs are repeated with a second, independent translation: gcc2cryptoline's OCaml translator on GCC 15
+instead of its GCC 8.1 plugin, with the same specifications (`proofs/c-ocaml/`). The two translations, and the
+issues found in the OCaml translator, are compared in [COMPARISON.md](COMPARISON.md).
+
 ### Relation to other verification of mlkem-native
 
 - **CBMC** (mlkem-native): shows that the C code is free of certain classes of undefined behaviour. For the NTT,
@@ -54,6 +58,7 @@ Each proof also has a deliberately broken copy that CryptoLine must reject; all 
 |---|---|
 | CryptoLine `4e56a0b` and its solvers | checks each proof |
 | gcc2cryptoline `70c9367` on GCC 8.1 (`-O3`, no vectorization) | translates C. The proofs are about the code GCC 8.1 produces. |
+| gcc2cryptoline `70c9367`, OCaml translator, on GCC 15.2 | second translation of the C code (`proofs/c-ocaml/`), with `scripts/ocaml/` |
 | `scripts/gen.py`, `gen_compress.py`, `compose.py` | add specifications and a few documented adjustments to the translation (RESULTS.md) |
 | `itrace.py` (CryptoLine) and gdb | record each assembly routine as it runs |
 | `to_zdsl.py` with `aarch64.rules` (CryptoLine) and `neon.rules`; `scripts/asm2cl.py` | model the aarch64 instructions; reduce and tomont are proved with both |
@@ -80,6 +85,8 @@ make controls    # every broken copy must be rejected (about 15 min)
 | `make check-generated` | `make generate`, then diffs against git |
 | `make logs` | `verify` and `controls`, written to `logs/` |
 | `make g2c-image`, `scripts/translate.sh` | re-translate the C code (x86_64 image; slow) |
+| `make verify-ocaml`, `controls-ocaml`, `generate-ocaml` | the same for the second translation ([COMPARISON.md](COMPARISON.md)) |
+| `make g2c-ocaml-image`, `make translate-ocaml` | build the OCaml translator on top of the CryptoLine image; re-translate (about 30 min) |
 | `scripts/trace.sh` | re-trace the assembly (arm64 only) |
 
 `cv` runs locally if it is on `PATH`. Otherwise it runs in the image through `$(DOCKER)`, for example
@@ -93,11 +100,12 @@ make controls    # every broken copy must be rejected (about 15 min)
 | `wrappers/` | C entry points for the translator; `harness.c` runs the assembly for tracing |
 | `translations/c/` | gcc2cryptoline output, one file per function |
 | `translations/aarch64/` | gdb traces of the assembly routines; `neon.rules` |
+| `translations/c-ocaml/` | OCaml translator input (pre-processed GCC 15 dump) and output, one pair per function |
 | `scripts/` | generators and runners |
-| `proofs/` | the checked CryptoLine programs: `base/`, `c/`, `compose/`, `aarch64/` |
+| `proofs/` | the checked CryptoLine programs: `base/`, `c/`, `compose/`, `aarch64/`; `c-ocaml/` for the second translation |
 | `controls/` | broken copies, each expected to fail |
 | `logs/` | output of the last full run |
-| `docker/` | CryptoLine and gcc2cryptoline images, pinned |
+| `docker/` | CryptoLine and gcc2cryptoline (plugin and OCaml translator) images, pinned |
 
 ## License
 
