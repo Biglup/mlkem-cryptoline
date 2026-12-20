@@ -127,5 +127,25 @@ def main():
         print(f"| {label} | {counts[0]} | {counts[1]} | {a8} | {a15} | {fmt_t(t8.get(k8))} | {fmt_t(t15.get(k15))} |")
 
 
+def compose():
+    t8, t15 = times("verify.txt"), times("verify-ocaml.txt")
+    print("| Composition | Plugin | OCaml |")
+    print("|---|---|---|")
+    rows = [(f"forward NTT, step {k}" + (" (range and safety)" if k == 7 else ""),
+             f"proofs/compose/s_ntt{k}.cl", f"proofs/c-ocaml/compose/s_ntt{k}.cl") for k in range(1, 8)]
+    rows.append(("inverse NTT, one program with 7 cuts", "proofs/compose/c_invntt.cl",
+                 "proofs/c-ocaml/compose/c_invntt.cl"))
+    for label, a, b in rows:
+        print(f"| {label} | {fmt_t(t8.get(a))} | {fmt_t(t15.get(b))} |")
+
+    def split(t, prefix):
+        r = [v for k, v in t.items() if k.startswith(prefix)]
+        ok = sum(1 for v in r if v[0] == "OK")
+        return f"{ok} of {len(r)} OK, {sum(v[1] for v in r)} s in total" if r else "not run"
+    print(f"| forward NTT, step 7 algebra, 128 butterfly files | {split(t8, 'build/b7/')} | "
+          f"{split(t15, 'build/ocaml/b7/')} |")
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    compose() if sys.argv[1:] == ["--compose"] else main()
