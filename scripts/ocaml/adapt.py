@@ -60,7 +60,7 @@ def fail(msg):
 
 
 def read_translation(path):
-    """(func, params, ret, instrs). params: [(name, elem or scalar type, is_array)]."""
+    """(func, params, instrs). params: [(name, elem or scalar type, is_array)]."""
     lines = open(path).read().splitlines()
     sig = next(l for l in lines if re.match(r"^\w+ \(.*\)$", l))
     func = sig.split(" (")[0]
@@ -71,7 +71,6 @@ def read_translation(path):
             continue
         m = re.fullmatch(r"(?:const )?([\w ]+?) \* (\w+)", p) or re.fullmatch(r"(?:const )?([\w ]+?) (\w+)", p)
         params.append((m.group(2), CTYPE[m.group(1)], "*" in p))
-    ret = next((l.split("=", 1)[1].strip() for l in lines if l.startswith("(* return ")), None)
     procs = [i for i, l in enumerate(lines) if l.startswith("proc ")]
     if len(procs) != 1:
         fail(f"{path}: {len(procs)} programs (expected one straight-line program)")
@@ -128,14 +127,14 @@ def normalize(instrs, params, cell_name, tag=""):
                 continue
             if v not in types and t is None:
                 fail(f"{raw} read before it has a type: {line}")
-            if v not in assigned and v not in inputs:
+            if v not in assigned and v not in written and v not in inputs:
                 inputs.append(v)
         # result type: annotated, else that of the operands (CryptoLine's rule for add/sub/mul/shr/...)
         t = dst_t or next((types.get(v) or t for v, t, _ in parsed[1:] if v and (types.get(v) or t)), None) \
             or next((t for v, t, _ in parsed[1:] if v is None and t), None)
-        if op == "mov" and cell.match(args[0]) and parsed[1][0] is None:
+        if op == "mov" and cell.match(args[0].split("@")[0]) and parsed[1][0] is None:
             # a constant stored through a pointer: the translator types it with the pointer size (int64)
-            t = elem[cell.match(args[0]).group(1)]
+            t = elem[cell.match(args[0].split("@")[0]).group(1)]
             c = int(parsed[1][2].split("@")[0].strip("()"), 0)
             bits = int(t.lstrip("uint"))
             if not (0 if t.startswith("u") else -(1 << (bits - 1))) <= c < (1 << (bits - (0 if t.startswith("u") else 1))):

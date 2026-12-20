@@ -20,7 +20,7 @@ ALG   = -disable_safety -disable_range -slicing -jobs $(J)
 CV    = scripts/cv.sh
 
 .PHONY: image g2c-image generate check-generated verify verify-base verify-c verify-aarch64 verify-compose controls quick logs
-.PHONY: g2c-ocaml-image translate-ocaml generate-ocaml check-generated-ocaml verify-ocaml controls-ocaml logs-ocaml ocaml-issues
+.PHONY: g2c-ocaml-image translate-ocaml generate-ocaml check-generated-ocaml verify-ocaml controls-ocaml logs-ocaml ocaml-issues ocaml-ablation
 
 image:
 	$(DOCKER) build -t $(CV_IMAGE) -f docker/cryptoline.Dockerfile docker
@@ -119,3 +119,7 @@ ocaml-issues:
 	mkdir -p logs
 	tar -c scripts/ocaml/issues | $(DOCKER) run --rm -i --network none $(G2C_OCAML_IMAGE) \
 	  bash -c 'cd /tmp && tar x && bash scripts/ocaml/issues/run.sh' | tee logs/ocaml-issues.txt
+
+# What the pre-pass is needed for: the translator on each raw dump, and without the SSA renaming (after translate-ocaml)
+ocaml-ablation:
+	scripts/ocaml/ablation.sh

@@ -22,7 +22,9 @@ barrier, which is the same adjustment as for the plugin (see RESULTS.md).
 Fails, with a message, on anything else it does not recognise: calls, other inline asm, non-default parameter
 versions, uninitialised locals, unknown struct members.
 
-Usage: prepass.py DUMP FUNC > OUT
+Usage: prepass.py [--keep-ssa-names] DUMP FUNC > OUT
+--keep-ssa-names skips the `ssa` rewrite (diagnostic only: shows what the translator does with the names as GCC
+prints them).
 """
 import re
 import sys
@@ -62,7 +64,7 @@ def extract(dump, func):
     return out
 
 
-def main(path, func):
+def main(path, func, keep_names=False):
     lines = extract(open(path).read(), func)
     sig_i = next(i for i, l in enumerate(lines) if re.match(rf"^\w[\w ]* {func} \(", l))
     sig = lines[sig_i]
@@ -81,11 +83,13 @@ def main(path, func):
     assert lines[open_i] == "{", lines[open_i]
     body_i = next(i for i in range(open_i, len(lines)) if lines[i].strip() == "")
     decls = {}  # base name -> set of types
+    orig_decls = []
     for l in lines[open_i + 1:body_i]:
         m = re.fullmatch(r"  ((?:const )?[\w ]+?) ([\w.]+);", l)
         if not m:
             die(f"declaration not recognised: {l}")
         decls.setdefault(m.group(2), set()).add(base_type(m.group(1)))
+        orig_decls.append(f"  {base_type(m.group(1))} {m.group(2)};")
     body = lines[body_i:]
     text = "\n".join(body)
 
@@ -207,6 +211,8 @@ def main(path, func):
             die(f"renaming {old} clashes with a declaration")
         rename[old] = f"{new}_{ver}"
         newdecls.append(f"  {t} {new};")
+    if keep_names:
+        rename, newdecls = {}, [d for d in orig_decls if not re.match(r"  [\w ]+ _\d+;$", d)]
     text = re.sub(r"(?<![\w.])([A-Za-z][\w.]*?_\d+)(?![\w.(])", lambda m: rename.get(m.group(1), m.group(1)), text)
     used = {o for o in rename} | {o.rsplit("_", 1)[0] for o in rename}
     unused = [n for n in named if n not in used]
@@ -226,4 +232,5 @@ def main(path, func):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    args = [a for a in sys.argv[1:] if a != "--keep-ssa-names"]
+    main(args[0], args[1], "--keep-ssa-names" in sys.argv)
