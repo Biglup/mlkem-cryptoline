@@ -24,6 +24,7 @@ The translated instructions are kept, with these changes (each is counted and pr
 
 Sanity checks, each fatal:
   - one straight-line program (no branch was left to the translator);
+  - one instruction per GIMPLE statement of the pre-processed dump (t_X.gimple), so none was dropped;
   - every variable other than a memory cell is assigned exactly once and has one type (the translator merges
     SSA versions that share a base name; scripts/ocaml/prepass.py prevents that, this checks it did);
   - the only inputs (read before written) are cells of the array parameters, or the scalar parameters;
@@ -215,6 +216,15 @@ def plugin_names(params, plugin_inputs, plugin_outputs):
 def load(path, plugin, tag=""):
     """Read and normalize a translation; run the sanity checks against the plugin translation."""
     func, params, instrs = read_translation(path)
+    gimple = path[:-3] + ".gimple"
+    if os.path.exists(gimple):
+        # one instruction per GIMPLE statement: the translator drops some statements without a message
+        # (calls to functions it knows, convert/std.ml:583-585), so check that none was
+        g = open(gimple).read().splitlines()
+        stmts = [l for l in g[next(i for i, l in enumerate(g) if "<bb 2>" in l) + 1:] if l.endswith(";")]
+        n = sum(1 for l in stmts if l.strip() != "return;")
+        if n != len(instrs):
+            fail(f"{path}: {len(instrs)} instructions for {n} GIMPLE statements")
     p_in, p_out = plugin_lists(plugin) if plugin != "-" else ([], [])
     name = plugin_names(params, p_in, p_out) if plugin != "-" else (lambda p, o: f"{p}_{o}")
     body, inputs, written, types, stats = normalize(instrs, params, name, tag)
