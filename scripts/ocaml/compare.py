@@ -32,6 +32,9 @@ for d in (4, 5, 10, 11):
                      f"t_{p}decompress_d{d}", f"o_{p}decompress_d{d}"))
 ROWS += [(k, f"t_{k}", f"c/g_{k}", f"t_{k}", f"o_{k}") for k in ("tomsg", "frommsg", "tobytes", "frombytes",
                                                                    "reduce", "tomont")]
+ROWS += [(k, f"t_{f}", f"c/g_{f}", f"t_{f}", f"o_{f}") for k, f in (
+    ("cbd2", "cbd2"), ("cbd3", "cbd3"), ("poly_add", "poly_add"), ("poly_sub", "poly_sub"),
+    ("ct_memcmp", "ct_memcmp"), ("ct_cmov_zero", "ct_cmov_zero"))]
 
 
 def read(path):

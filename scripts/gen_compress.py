@@ -152,7 +152,9 @@ def spec(kind, inputs, outputs, body):
     d = int(re.sub(r"\D", "", kind)) if d is None else d
     ghosts, gtype = [], "int16"
     if kind == "memcmp":     # mlk_ct_memcmp: 0 if the byte strings are equal, 0xFF otherwise
-        ret = "v" + next(m.group(1) for m in (re.match(r"/\* return _(\d+); \*/", l) for l in body) if m)
+        # the plugin marks the returned SSA name in a comment; the OCaml translator assigns `result`
+        ret = next(("v" + m.group(1) for m in (re.match(r"/\* return _(\d+); \*/", l) for l in body) if m), None) \
+            or next(re.match(r"\w+ (result)@", l).group(1) for l in body if re.match(r"\w+ result@", l))
         names = sorted({v.rsplit("_", 1)[0] for v, _ in inputs})
         assert len(names) == 2 and not outputs
         a, b = ([v for v, _ in inputs if v.startswith(n + "_")] for n in names)

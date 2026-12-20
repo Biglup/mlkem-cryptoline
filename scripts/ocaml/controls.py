@@ -43,6 +43,12 @@ CONTROLS = [
     ("m_frombytes", "o_frombytes", r"^(and \S+ \S+ )4095@int16;$", r"\g<1>2047@int16;"),
     ("m_reduce", "o_reduce", r"^(mul \S+ \S+ )20159@int32;$", r"\g<1>8192@int32;"),
     ("m_tomont", "o_tomont", r"^(mul \S+ \S+ )1353@int32;$", r"\g<1>1352@int32;"),
+    ("m_cbd2", "o_cbd2", r"^(and \S+ \S+ )1431655765@uint32;$", r"\g<1>1431655764@uint32;"),
+    ("m_cbd3", "o_cbd3", r"^(and \S+ \S+ )2396745@uint32;$", r"\g<1>2396744@uint32;"),
+    ("m_poly_add", "o_poly_add", r"^(cast \S+ )b3_0@int16;$", r"\g<1>b3_2@int16;"),
+    ("m_poly_sub", "o_poly_sub", r"^(cast \S+ )b3_0@int16;$", r"\g<1>b3_2@int16;"),
+    ("m_ct_memcmp", "o_ct_memcmp", r"^or (\S+) (\S+) \S+;$", r"or \1 \2 \2;"),
+    ("m_ct_cmov_zero", "o_ct_cmov_zero", r"^and (\S+) (\S+) \S+;$", r"and \1 \2 \2;"),
 ]
 # the composed forward NTT, butterfly 0 of step 7 (build/ocaml/b7/b000.cl): one coefficient of the target 17 -> 18
 COMPOSE = [("m_b000", os.path.join(ROOT, "build", "ocaml", "b7", "b000.cl"),

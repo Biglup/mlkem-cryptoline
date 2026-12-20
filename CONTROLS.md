@@ -96,4 +96,8 @@ that exactly one line changed (`make controls-ocaml`; results in `logs/controls-
 | m_reduce | Barrett multiplier 20159 → 8192 |
 | m_reduce_free_xor | one XOR removed, its result a free input (two lines) |
 | m_tomont | constant 1353 → 1352 |
+| m_cbd2, m_cbd3 | bit mask 0x55555555 → 0x55555554, 0x249249 → 0x249248 |
+| m_poly_add, m_poly_sub | coefficient 1 of b read in place of coefficient 0 |
+| m_ct_memcmp | the first OR of two byte differences takes one of them twice (the other ignored) |
+| m_ct_cmov_zero | the selection mask ANDed with itself instead of with r0 ^ x0 |
 | order_s2, formula_s7 → `build/ocaml/fb7/`, m_b000 | as for the plugin (`controls/compose/`), built from the OCaml translation |

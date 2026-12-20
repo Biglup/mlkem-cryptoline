@@ -37,6 +37,11 @@ for k in tomsg frommsg tobytes frombytes reduce tomont; do
   python3 $O/adapt.py $k $T/t_$k.cl $P/t_$k.cl $D/o_$k.cl
 done
 
+# SamplePolyCBD, poly_add / poly_sub, and the constant-time helpers of decapsulation (spec of gen_compress.py)
+for x in cbd2:cbd2 cbd3:cbd3 add:poly_add sub:poly_sub memcmp:ct_memcmp cmov:ct_cmov_zero; do
+  python3 $O/adapt.py ${x%%:*} $T/t_${x#*:}.cl $P/t_${x#*:}.cl $D/o_${x#*:}.cl
+done
+
 # Composition, as for the plugin (scripts/compose.py, its step reader replaced)
 python3 $O/compose_ocaml.py invntt $D/compose/c_invntt.cl
 python3 $O/compose_ocaml.py ntt $D/compose/s_ntt --split

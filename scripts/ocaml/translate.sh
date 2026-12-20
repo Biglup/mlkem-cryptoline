@@ -20,6 +20,8 @@ $(for f in compress_d4 compress_d10 decompress_d4 decompress_d10 tomsg frommsg; 
 $(for f in compress_d5 compress_d11 decompress_d5 decompress_d11; do echo wrappers/targets_compress_1024.c:t_$f; done)
 $(for f in tobytes frombytes reduce tomont dcompress_d4 dcompress_d10 ddecompress_d4 ddecompress_d10; do
   echo wrappers/targets_more.c:t_$f; done)
+$(for f in cbd2 poly_add poly_sub ct_memcmp ct_cmov_zero; do echo wrappers/targets_sampling.c:t_$f; done)
+wrappers/targets_sampling_512.c:t_cbd3
 $(for f in dcompress_d5 dcompress_d11 ddecompress_d5 ddecompress_d11; do echo wrappers/targets_more_1024.c:t_$f; done)
 "
 JOBS=${*:-$JOBS_ALL}

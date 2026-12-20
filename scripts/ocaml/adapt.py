@@ -28,7 +28,8 @@ Sanity checks, each fatal:
   - every variable other than a memory cell is assigned exactly once and has one type (the translator merges
     SSA versions that share a base name; scripts/ocaml/prepass.py prevents that, this checks it did);
   - the only inputs (read before written) are cells of the array parameters, or the scalar parameters;
-  - the cells written are exactly the plugin translation's output list, with the same types.
+  - the cells written are exactly the plugin translation's output list, with the same types;
+  - the bytes read include every byte the plugin translation reads.
 
 Usage: adapt.py KIND TRANSLATION PLUGIN_TRANSLATION OUT
 KIND: as for gen.py (ntt1..7, invntt1..7, invscale, mulcache, basemul2..4), gen_compress.py (compressD,
@@ -242,11 +243,15 @@ def load(path, plugin, tag=""):
             extra = sorted(set(outputs) - set(p_out))[:5]
             missing = sorted(set(p_out) - set(outputs))[:5]
             fail(f"{path}: output cells differ from the plugin translation: extra {extra}, missing {missing}")
-        p_in_set = set(p_in)
-        if not set(inputs_t) >= p_in_set:
-            fail(f"{path}: input cells missing compared with the plugin translation: "
-                 f"{sorted(p_in_set - set(inputs_t))[:5]}")
-        stats["inputs_beyond_plugin"] = len(set(inputs_t) - p_in_set)
+        # compare the bytes read: GCC 8 merges byte loads into wider cells (buf3_0@uint32) where GCC 15 without
+        # its bswap pass reads bytes (buf3_0..buf3_3@uint8)
+        def nbytes(cells):
+            return {(v.rsplit("_", 1)[0], int(v.rsplit("_", 1)[1]) + k)
+                    for v, t in cells if "_" in v for k in range(int(t.lstrip("uint")) // 8)}
+        missing = nbytes(p_in) - nbytes(inputs_t)
+        if missing:
+            fail(f"{path}: input bytes missing compared with the plugin translation: {sorted(missing)[:5]}")
+        stats["inputs_beyond_plugin"] = len(set(inputs_t) - set(p_in))
     stats["instructions"] = len(instrs)
     return func, params, body, inputs_t, outputs, types, stats
 

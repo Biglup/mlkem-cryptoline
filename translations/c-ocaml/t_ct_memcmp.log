@@ -1,0 +1,3 @@
+prepass t_ct_memcmp: 5 SSA versions renamed, 0 memory accesses flattened, 2 value barriers, 1 negations; unused declarations []
+prepass rc=0
+translator rc=0 0 s
