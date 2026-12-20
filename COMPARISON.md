@@ -23,15 +23,16 @@ compared with `logs/verify.txt` and `logs/controls.txt`.
 | Functions translated | 44 of 44 (the 3 base reductions adapted by hand) | 44 of 44, all through the pre-pass |
 | Translation time | 3.5 to 11 min per function (emulated) | GCC 1.5 to 11.5 min per wrapper file; translator under 2 s per function |
 | GIMPLE statements → instructions | statements skipped (XOR, inline asm, some struct loads) | one instruction per statement, checked |
-| Proofs (per function, composition steps, butterflies) | 180 of 180 OK, 43 min | 180 of 180 OK, 27 min |
-| Controls | 156 of 156 rejected | 157 of 157 rejected |
-| Silent mistranslations possible | none seen; skipped statements leave free inputs, which can only make a proof fail | 3 kinds (issues 1 to 3); excluded by the pre-pass and the adapter's checks |
+| C proofs (per function, composition steps, butterflies) | 180 of 180 OK, 43 min | 180 of 180 OK, 27 min |
+| C controls | 156 of 156 rejected | 157 of 157 rejected (one more: `m_ntt1_zeta`) |
+| Silent mistranslations possible | none found; skipped statements leave free inputs, which can only make a proof fail | 3 kinds (issues 1 to 3); excluded by the pre-pass and the adapter's checks |
 
 Same specification, same verdict: every property proved from the plugin's translation is also proved from the OCaml
 translator's, and every control is rejected. The OCaml translator accepts none of mlkem-native's functions as
 GCC 15 dumps them (`logs/ocaml-ablation.txt`); with the pre-pass and the adapter it accepts all of them. Times are
-equal within a few seconds per function, except `fqmul` and the composition (forward step 6: 14 s against 5.7 min;
-inverse NTT: 72 s against 9.9 min), both re-timed on the same machine. The reason was not investigated.
+equal within a few seconds per function, except `fqmul` (24 s against 88 s; the plugin proof was adapted by hand)
+and the composition (forward step 6: 14 s against 5.7 min; inverse NTT: 72 s against 9.9 min; both re-timed on the
+same machine). The reason for the composition times was not investigated.
 
 ## Method
 
