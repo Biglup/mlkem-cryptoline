@@ -9,7 +9,7 @@ OUT=build/ocaml/ablation; rm -rf $OUT; mkdir -p $OUT
 tar -c build/ocaml/*.raw scripts/ocaml/prepass.py |
 ${DOCKER:-docker} run --rm -i --network none --name "${NAME:-mlkem-g2c-ocaml-$$}" --cpus 2 --memory 4g \
   "${G2C_OCAML_IMAGE:-mlkem-gcc2cryptoline-ocaml}" bash -c '
-export PATH=$HOME/.local/bin:$PATH
+export PATH=$HOME/.local/bin:$PATH OCAMLRUNPARAM=b
 mkdir -p /tmp/w/out && cd /tmp/w && tar x
 for r in build/ocaml/*.raw; do
   N=$(basename $r .raw); F=$(awk "/^;; Function /{print \$3; exit}" $r)

@@ -65,6 +65,14 @@ the pre-processed x86_64 dumps (same GCC package) are identical to the arm64 one
 The pre-pass fails on anything else it does not recognise: other inline asm, calls, uninitialised locals,
 non-default parameter versions, an access width that differs from the element type.
 
+What the pre-pass is needed for (`make ocaml-ablation`, `logs/ocaml-ablation.txt`):
+
+| Input to the translator | Translated | Fails |
+|---|---|---|
+| raw GCC 15 dump | 0 of 44 | 44: typedef names (10, issue 8); struct members (21 `Not_found` at `gimple/unroll.ml:8`, 3 parse errors at `.coeffs`, issue 6); `__volatile__` (2, issue 5); "Failed to dereference the variable r" (8, issue 2) |
+| pre-processed, without the SSA renaming | 29 of 44; 9 pass the adapter's checks | 20 rejected by the adapter (19: a variable assigned twice; 1: the parameter `r` read as the local `r`); 15 stop with "Failed to dereference the variable r" (issue 2) |
+| pre-processed | 44 of 44, all pass the checks | — |
+
 ### Adapter (`scripts/ocaml/adapt.py`)
 
 | Adjustment | Why |
