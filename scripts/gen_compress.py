@@ -140,27 +140,13 @@ def restore_xors(lines, types):
     return out, restored
 
 
-def generate(kind, src, out):
-    lines = open(src).read().splitlines()
-    start = next(i for i, l in enumerate(lines) if l.startswith("/* End with undefined rhs */"))
-    end = next(i for i, l in enumerate(lines) if l.startswith("/* Start with unused lhs */"))
-    inputs = [m.groups() for m in (re.match(r"mov (\w+)@(\w+) _;", l) for l in lines[:start]) if m]
-    lines, barriers = restore_value_barriers(lines, dict(inputs))
-    lines, xors = restore_xors(lines, dict(inputs))
-    barriers |= xors
-    end = next(i for i, l in enumerate(lines) if l.startswith("/* Start with unused lhs */"))
-    inputs = [(v, t) for v, t in inputs if v not in barriers]
-    outputs = [m.groups() for m in (re.match(r"mov _ (\w+)@(\w+);", l) for l in lines[end:]) if m]
-    outputs = [(v, t) for v, t in outputs if re.fullmatch(r"[a-z]+\d+_\d+", v)]  # arrays; drop dead temporaries
+def spec(kind, inputs, outputs, body):
+    """FIPS 203 pre- and postcondition for KIND, over the translation's input and output cells (name, type), arrays
+    in byte-offset order, and its BODY. Returns (d, pre, post, ghosts, ghost type, parameters). Shared with
+    scripts/ocaml/adapt.py."""
     scalars = [(v, t) for v, t in inputs if not re.fullmatch(r"[a-z]+\d+_\d+", v)]
     assert not scalars or kind == "cmov", inputs   # ct_cmov_zero's condition b is the only scalar parameter
     inputs = [(v, t) for v, t in inputs if (v, t) not in scalars]
-    num = lambda v: int(v[0].rsplit("_", 1)[1])
-    inputs.sort(key=num)
-    outputs.sort(key=num)
-    body, stats = wrapping(lines[start + 1:end]), {}
-    body, stats["retyped"] = retype_shifted_low_halves(body)
-
     d = {"tomsg": 1, "frommsg": 1, "tobytes": 12, "frombytes": 12, "reduce": 0, "tomont": 0,
          "cbd2": 0, "cbd3": 0, "add": 0, "sub": 0, "memcmp": 0, "cmov": 0}.get(kind)
     d = int(re.sub(r"\D", "", kind)) if d is None else d
@@ -236,9 +222,39 @@ def generate(kind, src, out):
         pre = "true"
         post = [f"(sext {coeffs[j]} {W - 16}) = {decompress_spec(field(data, j, d), d)}" for j in range(256)]
 
+    return d, pre, post, ghosts, gtype, inputs
+
+
+def generate(kind, src, out):
+    lines = open(src).read().splitlines()
+    start = next(i for i, l in enumerate(lines) if l.startswith("/* End with undefined rhs */"))
+    end = next(i for i, l in enumerate(lines) if l.startswith("/* Start with unused lhs */"))
+    inputs = [m.groups() for m in (re.match(r"mov (\w+)@(\w+) _;", l) for l in lines[:start]) if m]
+    lines, barriers = restore_value_barriers(lines, dict(inputs))
+    lines, xors = restore_xors(lines, dict(inputs))
+    barriers |= xors
+    end = next(i for i, l in enumerate(lines) if l.startswith("/* Start with unused lhs */"))
+    inputs = [(v, t) for v, t in inputs if v not in barriers]
+    outputs = [m.groups() for m in (re.match(r"mov _ (\w+)@(\w+);", l) for l in lines[end:]) if m]
+    outputs = [(v, t) for v, t in outputs if re.fullmatch(r"[a-z]+\d+_\d+", v)]  # arrays; drop dead temporaries
+    array = lambda v: re.fullmatch(r"[a-z]+\d+_\d+", v[0])
+    num = lambda v: int(v[0].rsplit("_", 1)[1])
+    inputs = [v for v in inputs if not array(v)] + sorted(filter(array, inputs), key=num)
+    outputs.sort(key=num)
+    body, stats = wrapping(lines[start + 1:end]), {}
+    body, stats["retyped"] = retype_shifted_low_halves(body)
+
+    d = emit(kind, inputs, outputs, body, out, "gcc2cryptoline")
+    print(f"{kind}: d={d}, {len(inputs)} inputs, {len(outputs)} outputs, bridges {dict(stats)}")
+
+
+def emit(kind, inputs, outputs, body, out, translator):
+    """Write the proof: the specification of KIND around BODY. Shared with scripts/ocaml/adapt.py."""
+    d, pre, post, ghosts, gtype, inputs = spec(kind, inputs, outputs, body)
+
     params = ", ".join(f"{t} {v}" for v, t in inputs)
     text = [
-        f"(* mlkem-native, {kind}, translated by gcc2cryptoline; spec from FIPS 203 *)",
+        f"(* mlkem-native, {kind}, translated by {translator}; spec from FIPS 203 *)",
         f"proc main ({params}) =",
         "{", "  true", "  &&", f"  and [ {pre} ]" if pre != "true" else "  true", "}",
         *([f"ghost {', '.join(g + '@' + gtype for g, _ in ghosts)} : "
@@ -248,7 +264,7 @@ def generate(kind, src, out):
         "{", "  true", "  &&", "  and [", ",\n".join("    " + p for p in post), "  ]", "}",
     ]
     open(out, "w").write("\n".join(text) + "\n")
-    print(f"{kind}: d={d}, {len(inputs)} inputs, {len(outputs)} outputs, bridges {dict(stats)}")
+    return d
 
 
 if __name__ == "__main__":

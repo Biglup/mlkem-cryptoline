@@ -199,13 +199,21 @@ def generate(kind, src_path, out_path):
     body, stats = bridge(lines[start + 1:end])
 
     recover_cache_names(lines)
+    n = emit(kind, inputs, body, out_path, "gcc2cryptoline")
+    print(f"{kind}: {stats['montgomery']} Montgomery splits, {stats.get('narrow', 0)} narrowings and {stats['store']} stores bridged, "
+          f"{n} congruences")
+
+
+def emit(kind, inputs, body, out_path, translator):
+    """Write the proof: the specification of KIND around BODY, with INPUTS (name, type) as parameters.
+    Shared with scripts/ocaml/adapt.py."""
     cells, pre, alg, post_range = spec(kind, inputs)
     pre_alg, pre = pre if isinstance(pre, tuple) else ([], pre)
     params = ", ".join(f"{t} {v}" for v, t in inputs)
     ghosts = ", ".join(f"x{i}@int16" for i in range(len(cells)))
     ghost_eq = ", ".join(f"x{i} = {c}" for i, c in enumerate(cells))
     text = [
-        f"(* mlkem-native, {kind}, translated by gcc2cryptoline *)",
+        f"(* mlkem-native, {kind}, translated by {translator} *)",
         f"proc main ({params}) =",
         "{", f"  and [ {', '.join(pre_alg)} ]" if pre_alg else "  true", "  &&",
         f"  and [ {pre} ]" if pre != "true" else "  true", "}",
@@ -215,8 +223,7 @@ def generate(kind, src_path, out_path):
         f"  and [ {post_range} ]" if post_range != "true" else "  true", "}",
     ]
     open(out_path, "w").write("\n".join(text) + "\n")
-    print(f"{kind}: {stats['montgomery']} Montgomery splits, {stats.get('narrow', 0)} narrowings and {stats['store']} stores bridged, "
-          f"{len(alg)} congruences")
+    return len(alg)
 
 
 if __name__ == "__main__":

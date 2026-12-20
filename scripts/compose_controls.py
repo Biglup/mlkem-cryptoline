@@ -27,13 +27,14 @@ def wrong_definition():
     return m
 
 
-with tempfile.TemporaryDirectory() as tmp:
-    real_body = compose.body
-    compose.body = lambda p, t, r=None: real_body({"t_ntt_layer2.cl": "t_ntt_layer3.cl"}.get(p, p), t, r)
-    compose.split("ntt", os.path.join(tmp, "order_s"))
-    compose.body = real_body
-    os.replace(os.path.join(tmp, "order_s2.cl"), os.path.join(OUT, "order_s2.cl"))
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as tmp:
+        real_body = compose.body
+        compose.body = lambda p, t, r=None: real_body({"t_ntt_layer2.cl": "t_ntt_layer3.cl"}.get(p, p), t, r)
+        compose.split("ntt", os.path.join(tmp, "order_s"))
+        compose.body = real_body
+        os.replace(os.path.join(tmp, "order_s2.cl"), os.path.join(OUT, "order_s2.cl"))
 
-    compose.ntt_definition = wrong_definition
-    compose.split("ntt", os.path.join(tmp, "formula_s"), check=False)
-    os.replace(os.path.join(tmp, "formula_s7.cl"), os.path.join(OUT, "formula_s7.cl"))
+        compose.ntt_definition = wrong_definition
+        compose.split("ntt", os.path.join(tmp, "formula_s"), check=False)
+        os.replace(os.path.join(tmp, "formula_s7.cl"), os.path.join(OUT, "formula_s7.cl"))
