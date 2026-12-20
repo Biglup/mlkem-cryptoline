@@ -1,4 +1,3 @@
-/* A load through a nested struct member array, as mlkem-native's c->vec[k].coeffs[i]. */
+/* A load through a struct member array, as mlkem-native's p->coeffs[i]. */
 typedef struct { short coeffs[4]; } poly;
-typedef struct { poly vec[2]; } polyvec;
-void f(short *r, const polyvec *p, int k) { *r = p->vec[1].coeffs[k]; }
+void f(short *r, const poly *p) { *r = p->coeffs[1]; }

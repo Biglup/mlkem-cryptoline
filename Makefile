@@ -20,7 +20,7 @@ ALG   = -disable_safety -disable_range -slicing -jobs $(J)
 CV    = scripts/cv.sh
 
 .PHONY: image g2c-image generate check-generated verify verify-base verify-c verify-aarch64 verify-compose controls quick logs
-.PHONY: g2c-ocaml-image translate-ocaml generate-ocaml check-generated-ocaml verify-ocaml controls-ocaml logs-ocaml
+.PHONY: g2c-ocaml-image translate-ocaml generate-ocaml check-generated-ocaml verify-ocaml controls-ocaml logs-ocaml ocaml-issues
 
 image:
 	$(DOCKER) build -t $(CV_IMAGE) -f docker/cryptoline.Dockerfile docker
@@ -113,3 +113,9 @@ logs-ocaml:
 	mkdir -p logs
 	bash -o pipefail -c '$(MAKE) -s verify-ocaml 2>&1 | tee logs/verify-ocaml.txt'
 	bash -o pipefail -c '$(MAKE) -s controls-ocaml 2>&1 | tee logs/controls-ocaml.txt'
+
+# Minimal reproducers of the OCaml translator issues listed in COMPARISON.md
+ocaml-issues:
+	mkdir -p logs
+	tar -c scripts/ocaml/issues | $(DOCKER) run --rm -i --network none $(G2C_OCAML_IMAGE) \
+	  bash -c 'cd /tmp && tar x && bash scripts/ocaml/issues/run.sh' | tee logs/ocaml-issues.txt

@@ -1,0 +1,131 @@
+== asm.c: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   b_3 = *r_2(D);
+   gimple|   __asm__ __volatile__("" : "=r" b_4 : "0" b_3);
+   gimple|   *r_2(D) = b_4;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Parser error at asm.gimple:(10, 22): `__volatile__`")
+   error | Called from Main__Std.anon in file "main/std.ml", line 53, characters 29-67
+== conststore.c: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   *r_4(D) = 0;
+   gimple|   _1 = MEM[(unsigned char *)r_4(D) + 1B];
+   gimple|   _2 = _1 | 1;
+   gimple|   MEM[(unsigned char *)r_4(D) + 1B] = _2;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | mov r_offset_0 0@int64;
+   cl    | cast _1@uint8 r_offset_1;
+   cl    | or _2@uint8 _1 1@uint8;
+   cl    | cast r_offset_1@uint8 _2;
+   cl    | { true && true }
+== member.c: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = p_3(D)->coeffs[1];
+   gimple|   *r_4(D) = _1;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Not_found
+   error | Called from Stdlib__String.rindex in file "string.ml" (inlined), line 155, characters 17-46
+== member_nested.c: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = p_3(D)->vec[1].coeffs[k_4(D)];
+   gimple|   *r_5(D) = _1;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Parser error at member_nested.gimple:(9, 28): `.coeffs`")
+   error | Called from Main__Std.anon in file "main/std.ml", line 53, characters 29-67
+== merge.c: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   t_4 = *r_3(D);
+   gimple|   t_5 = t_4 + 1;
+   gimple|   _1 = t_4 + t_5;
+   gimple|   *r_3(D) = _1;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast t@int32 r_offset_0;
+   cl    | add t t 1@int32;
+   cl    | add _1 t t;
+   cl    | cast r_offset_0@int32 _1;
+   cl    | { true && true }
+== neg.c: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *r_4(D);
+   gimple|   _2 = -_1;
+   gimple|   *r_4(D) = _2;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Failed to convert the operand -_1")
+   error | Called from Convert__Std.convert_operand_rv in file "convert/std.ml" (inlined), line 411, characters 2-32
+== param_local.c: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = MEM[(int *)r_2(D) + 4B];
+   gimple|   r_4 = _1 * 3;
+   gimple|   MEM[(int *)r_2(D) + 4B] = r_4;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int32 r;
+   cl    | mul r _1 3@int32;
+   cl    | cast r@int32 r;
+   cl    | { true && true }
+== shl.c: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *a_5(D);
+   gimple|   _2 = (signed char) _1;
+   gimple|   _3 = _2 << 4;
+   gimple|   *r_6(D) = _3;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int16 a_offset_0;
+   cl    | cast _2@int8 _1;
+   cl    | shl _3 _2 4@int8;
+   cl    | cast r_offset_0@int8 _3;
+   cl    | { true && true }
+== shr.c: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *r_4(D);
+   gimple|   _2 = _1 >> 4;
+   gimple|   *r_4(D) = _2;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@uint32 r_offset_0;
+   cl    | shr _2 _1 4@uint32;
+   cl    | cast r_offset_0@uint32 _2;
+   cl    | { true && true }
+== typedef.c: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *a_5(D);
+   gimple|   _2 = _1 >> 3;
+   gimple|   _3 = (short int) _2;
+   gimple|   *r_6(D) = _3;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Convert.Std.Unsupported("Unsupported type: int32")
+   error | Called from Convert__Std.clvar_of_var_kind in file "convert/std.ml", line 173, characters 13-39
+== width.c: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   load_dst_12 = MEM <short unsigned int> [(const unsigned char *)a_9(D)];
+   gimple|   *r_10(D) = load_dst_12;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast load_dst@uint16 a_offset_0;
+   cl    | cast r_offset_0@uint16 load_dst;
+   cl    | { true && true }
+== conststore.cl: Fatal error: exception Parsers.Common.ParseError("Parse failure at line 9. Widths of range expressions mismatch: r_offset_0 (width 64), 0@8 (width 8)")
+== shl.cl: Procedure verification: [FAILED] 0.0058 seconds (1 safety condition failed)
+== shl_wrap.cl: Procedure verification: [OK] 0.0029 seconds
+== shr.cl: Procedure verification: [FAILED] 0.0030 seconds (1 safety condition failed)
+== shr_split.cl: Procedure verification: [OK] 0.0048 seconds
