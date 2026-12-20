@@ -1,0 +1,28 @@
+;; Function t_montgomery_reduce (t_montgomery_reduce, funcdef_no=148, decl_uid=6399, cgraph_uid=151, symbol_order=150)
+
+short int t_montgomery_reduce (int a)
+{
+  short unsigned int a_inverted.4;
+  int r.8;
+  int r.9;
+  short unsigned int _3;
+  short int _5;
+  int _6;
+  int _7;
+  short int _10;
+
+  <bb 2> [local count: 1073741824]:
+  _3 = (short unsigned int) a_2(D);
+  a_inverted.4_4 = _3 * 62209;
+  _5 = (short int) a_inverted.4_4;
+  _6 = (int) _5;
+  _7 = _6 * -3329;
+  r.8_8 = a_2(D) + _7;
+  r.9_9 = r.8_8 >> 16;
+  _10 = (short int) r.9_9;
+  return _10;
+
+}
+
+
+

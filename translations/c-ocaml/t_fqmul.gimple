@@ -1,0 +1,34 @@
+;; Function t_fqmul (t_fqmul, funcdef_no=149, decl_uid=6403, cgraph_uid=152, symbol_order=151)
+
+short int t_fqmul (short int a, short int b)
+{
+  short unsigned int a_inverted.8;
+  int r.12;
+  int r.13;
+  int _4;
+  int _5;
+  int _6;
+  short unsigned int _7;
+  short int _9;
+  int _10;
+  int _11;
+  short int _14;
+
+  <bb 2> [local count: 1073741824]:
+  _4 = (int) a_2(D);
+  _5 = (int) b_3(D);
+  _6 = _4 * _5;
+  _7 = (short unsigned int) _6;
+  a_inverted.8_8 = _7 * 62209;
+  _9 = (short int) a_inverted.8_8;
+  _10 = (int) _9;
+  _11 = _10 * -3329;
+  r.12_12 = _6 + _11;
+  r.13_13 = r.12_12 >> 16;
+  _14 = (short int) r.13_13;
+  return _14;
+
+}
+
+
+

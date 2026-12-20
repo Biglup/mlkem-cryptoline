@@ -1,0 +1,30 @@
+;; Function t_barrett_reduce (t_barrett_reduce, funcdef_no=150, decl_uid=6406, cgraph_uid=153, symbol_order=152)
+
+short int t_barrett_reduce (short int a)
+{
+  short unsigned int a.0.7;
+  short int res.11;
+  int t.6;
+  int _3;
+  int _4;
+  int _5;
+  short unsigned int _8;
+  short unsigned int _9;
+  short unsigned int _10;
+
+  <bb 2> [local count: 1073741824]:
+  _3 = (int) a_2(D);
+  _4 = _3 * 20159;
+  _5 = _4 + 33554432;
+  t.6_6 = _5 >> 26;
+  a.0.7_7 = (short unsigned int) a_2(D);
+  _8 = (short unsigned int) t.6_6;
+  _9 = _8 * 3329;
+  _10 = a.0.7_7 - _9;
+  res.11_11 = (short int) _10;
+  return res.11_11;
+
+}
+
+
+
