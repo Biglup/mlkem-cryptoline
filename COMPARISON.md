@@ -20,18 +20,18 @@ compared with `logs/verify.txt` and `logs/controls.txt`.
 |---|---|---|
 | Compiler | GCC 8.1, x86_64 (emulated on arm64) | GCC 15.2 (`15.2.0-16ubuntu1`), arm64 |
 | Input | GIMPLE inside GCC, at the plugin's pass | `-fdump-tree-optimized` text, after `scripts/ocaml/prepass.py` |
-| Functions translated | 44 of 44 (the 3 base reductions adapted by hand) | 44 of 44, all through the pre-pass |
+| Functions translated | 50 of 50 (the 3 base reductions adapted by hand) | 50 of 50, all through the pre-pass |
 | Translation time | 3.5 to 11 min per function (emulated) | GCC 1.5 to 11.5 min per wrapper file; translator under 2 s per function |
 | GIMPLE statements → instructions | statements skipped (XOR, inline asm, some struct loads) | one instruction per statement, checked |
-| C proofs (per function, composition steps, butterflies) | 180 of 180 OK, 43 min | 180 of 180 OK, 27 min |
-| C controls | 156 of 156 rejected | 157 of 157 rejected (one more: `m_ntt1_zeta`) |
+| C proofs (per function, composition steps, butterflies) | 186 of 186 OK, 42 min | 186 of 186 OK, 27 min |
+| C controls | 162 of 162 rejected | 163 of 163 rejected (one more: `m_ntt1_zeta`) |
 | Silent mistranslations possible | none found; skipped statements leave free inputs, which can only make a proof fail | 3 kinds (issues 1 to 3); excluded by the pre-pass and the adapter's checks |
 
 Same specification, same verdict: every property proved from the plugin's translation is also proved from the OCaml
 translator's, and every control is rejected. The OCaml translator accepts none of mlkem-native's functions as
 GCC 15 dumps them (`logs/ocaml-ablation.txt`); with the pre-pass and the adapter it accepts all of them. Times are
 equal within a few seconds per function, except `fqmul` (24 s against 88 s; the plugin proof was adapted by hand)
-and the composition (forward step 6: 14 s against 5.7 min; inverse NTT: 72 s against 9.9 min; both re-timed on the
+and the composition (forward step 6: 15 s against 5.7 min; inverse NTT: 71 s against 9.7 min; both re-timed on the
 same machine). The reason for the composition times was not investigated.
 
 ## Method
@@ -70,9 +70,9 @@ What the pre-pass is needed for (`make ocaml-ablation`, `logs/ocaml-ablation.txt
 
 | Input to the translator | Translated | Fails |
 |---|---|---|
-| raw GCC 15 dump | 0 of 44 | 44: typedef names (10, issue 8); struct members (21 `Not_found` at `gimple/unroll.ml:8`, 3 parse errors at `.coeffs`, issue 6); `__volatile__` (2, issue 5); "Failed to dereference the variable r" (8, issue 2) |
-| pre-processed, without the SSA renaming | 29 of 44; 9 pass the adapter's checks | 20 rejected by the adapter (19: a variable assigned twice; 1: the parameter `r` read as the local `r`); 15 stop with "Failed to dereference the variable r" (issue 2) |
-| pre-processed | 44 of 44, all pass the checks | — |
+| raw GCC 15 dump | 0 of 50 | 50: typedef names (10, issue 8); struct members (25 `Not_found` at `gimple/unroll.ml:8`, 3 parse errors at `.coeffs`, issue 6); `__volatile__` (4, issue 5); "Failed to dereference the variable r" (8, issue 2) |
+| pre-processed, without the SSA renaming | 34 of 50; 11 pass the adapter's checks | 23 rejected by the adapter (21: a variable assigned twice; 1: the parameter `r` read as the local `r`; 1: the scalar parameter `b` replaced by an `int` local `b`); 16 stop with "Failed to dereference the variable" (issue 2) |
+| pre-processed | 50 of 50, all pass the checks | — |
 
 ### Adapter (`scripts/ocaml/adapt.py`)
 
@@ -92,7 +92,8 @@ Every adjustment is counted for each function (table below). The adapter's sanit
   without a message);
 - every variable other than a memory cell is assigned once and has one type (no merged SSA versions);
 - the only inputs are cells of the array parameters (or the scalar parameters);
-- the cells written are exactly the plugin translation's output list, with the same types.
+- the cells written are exactly the plugin translation's output list, with the same types;
+- the bytes read include every byte the plugin translation reads.
 
 Every function passes them.
 
@@ -112,28 +113,28 @@ counts are rewrites of the dump; adapter counts are changes to the translation. 
 
 | Function | GIMPLE stmts 8.1 / 15 | CryptoLine instrs plugin / OCaml | Plugin adjustments | OCaml adjustments (pre-pass; adapter) | Time plugin | Time OCaml |
 |---|---|---|---|---|---|---|
-| barrett_reduce | — / 9 | — / 10 | adapted by hand | ssa 3; wrap 2, shr 1 | < 1 s | < 1 s |
+| barrett_reduce | — / 9 | — / 10 | adapted by hand | ssa 3; wrap 2, shr 1 | 1 s | 1 s |
 | montgomery_reduce | — / 8 | — / 9 | adapted by hand | ssa 3; wrap 1, shr 1 | 5 s | 6 s |
-| fqmul | — / 11 | — / 12 | adapted by hand | ssa 3; wrap 1, shr 1 | 88 s | 24 s |
+| fqmul | — / 11 | — / 12 | adapted by hand | ssa 3; wrap 1, shr 1 | 89 s | 24 s |
 | ntt layer 1 | 2432 / 2432 | 2432 / 2432 | wrap 384, bridges 384 | ssa 512; wrap 384, shr 128, bridges 384 | 10 s | 10 s |
-| ntt layer 2 | 2432 / 2432 | 2432 / 2432 | wrap 384, bridges 384 | ssa 512; wrap 384, shr 128, bridges 384 | 17 s | 16 s |
-| ntt layer 3 | 2432 / 2432 | 2432 / 2432 | wrap 384, bridges 384 | ssa 512; wrap 384, shr 128, bridges 384 | 13 s | 13 s |
+| ntt layer 2 | 2432 / 2432 | 2432 / 2432 | wrap 384, bridges 384 | ssa 512; wrap 384, shr 128, bridges 384 | 17 s | 17 s |
+| ntt layer 3 | 2432 / 2432 | 2432 / 2432 | wrap 384, bridges 384 | ssa 512; wrap 384, shr 128, bridges 384 | 12 s | 12 s |
 | ntt layer 4 | 2432 / 2432 | 2432 / 2432 | wrap 384, bridges 384 | ssa 512; wrap 384, shr 128, bridges 384 | 13 s | 12 s |
-| ntt layer 5 | 2432 / 2432 | 2432 / 2432 | wrap 384, bridges 384 | ssa 512; wrap 384, shr 128, bridges 384 | 17 s | 17 s |
-| ntt layer 6 | 2432 / 2432 | 2432 / 2432 | wrap 384, bridges 384 | ssa 512; wrap 384, shr 128, bridges 384 | 18 s | 14 s |
-| ntt layer 7 | 2432 / 2432 | 2432 / 2432 | wrap 384, bridges 384 | ssa 512; wrap 384, shr 128, bridges 384 | 12 s | 12 s |
-| invntt layer 1 | 3584 / 3584 | 3584 / 3584 | wrap 640, bridges 640 | ssa 896; wrap 640, shr 256, bridges 640 | 8 s | 9 s |
-| invntt layer 2 | 3584 / 3584 | 3584 / 3584 | wrap 640, bridges 640 | ssa 896; wrap 640, shr 256, bridges 640 | 11 s | 10 s |
-| invntt layer 3 | 3584 / 3584 | 3584 / 3584 | wrap 640, bridges 640 | ssa 896; wrap 640, shr 256, bridges 640 | 11 s | 11 s |
-| invntt layer 4 | 3584 / 3584 | 3584 / 3584 | wrap 640, bridges 640 | ssa 896; wrap 640, shr 256, bridges 640 | 10 s | 8 s |
+| ntt layer 5 | 2432 / 2432 | 2432 / 2432 | wrap 384, bridges 384 | ssa 512; wrap 384, shr 128, bridges 384 | 18 s | 17 s |
+| ntt layer 6 | 2432 / 2432 | 2432 / 2432 | wrap 384, bridges 384 | ssa 512; wrap 384, shr 128, bridges 384 | 17 s | 14 s |
+| ntt layer 7 | 2432 / 2432 | 2432 / 2432 | wrap 384, bridges 384 | ssa 512; wrap 384, shr 128, bridges 384 | 12 s | 11 s |
+| invntt layer 1 | 3584 / 3584 | 3584 / 3584 | wrap 640, bridges 640 | ssa 896; wrap 640, shr 256, bridges 640 | 8 s | 8 s |
+| invntt layer 2 | 3584 / 3584 | 3584 / 3584 | wrap 640, bridges 640 | ssa 896; wrap 640, shr 256, bridges 640 | 11 s | 11 s |
+| invntt layer 3 | 3584 / 3584 | 3584 / 3584 | wrap 640, bridges 640 | ssa 896; wrap 640, shr 256, bridges 640 | 11 s | 9 s |
+| invntt layer 4 | 3584 / 3584 | 3584 / 3584 | wrap 640, bridges 640 | ssa 896; wrap 640, shr 256, bridges 640 | 10 s | 9 s |
 | invntt layer 5 | 3584 / 3584 | 3584 / 3584 | wrap 640, bridges 640 | ssa 896; wrap 640, shr 256, bridges 640 | 9 s | 10 s |
-| invntt layer 6 | 3584 / 3584 | 3584 / 3584 | wrap 640, bridges 640 | ssa 896; wrap 640, shr 256, bridges 640 | 10 s | 9 s |
-| invntt layer 7 | 3584 / 3584 | 3584 / 3584 | wrap 640, bridges 640 | ssa 896; wrap 640, shr 256, bridges 640 | 9 s | 10 s |
+| invntt layer 6 | 3584 / 3584 | 3584 / 3584 | wrap 640, bridges 640 | ssa 896; wrap 640, shr 256, bridges 640 | 9 s | 9 s |
+| invntt layer 7 | 3584 / 3584 | 3584 / 3584 | wrap 640, bridges 640 | ssa 896; wrap 640, shr 256, bridges 640 | 10 s | 10 s |
 | invscale | 3072 / 3072 | 3072 / 3072 | wrap 256, bridges 512 | ssa 768; wrap 256, shr 256, bridges 512 | 8 s | 7 s |
 | mulcache | 1536 / 1536 | 1536 / 1536 | wrap 128, bridges 256 | ssa 384, struct 256; wrap 128, shr 128, bridges 256 | 3 s | 3 s |
-| basemul k=2 | 6656 / 6656 | 6654 / 6656 | wrap 256, bridges 512, free loads named 2 | ssa 768, struct 1536; wrap 256, shr 256, bridges 512 | 110 s | 112 s |
+| basemul k=2 | 6656 / 6656 | 6654 / 6656 | wrap 256, bridges 512, free loads named 2 | ssa 768, struct 1536; wrap 256, shr 256, bridges 512 | 111 s | 111 s |
 | basemul k=3 | 8960 / 8960 | 8957 / 8960 | wrap 256, bridges 512, free loads named 3 | ssa 768, struct 2176; wrap 256, shr 256, bridges 512 | 3.9 min | 3.9 min |
-| basemul k=4 | 11264 / 11264 | 11260 / 11264 | wrap 256, bridges 512, free loads named 4 | ssa 768, struct 2816; wrap 256, shr 256, bridges 512 | 7.6 min | 7.6 min |
+| basemul k=4 | 11264 / 11264 | 11260 / 11264 | wrap 256, bridges 512, free loads named 4 | ssa 768, struct 2816; wrap 256, shr 256, bridges 512 | 7.5 min | 7.6 min |
 | compress_d4_c | 2176 / 1920 | 2560 / 1920 | wrap 512 | ssa 256, struct 256; wrap 512, shr 256, shl 128 | 1 s | 1 s |
 | decompress_d4_c | 2048 / 2048 | 2048 / 2048 | wrap 512 | struct 256; wrap 512, shr 384 | < 1 s | < 1 s |
 | compress_d4 | 2176 / 1920 | 2560 / 1920 | wrap 512 | ssa 256, struct 256; wrap 512, shr 256, shl 128 | 1 s | 1 s |
@@ -142,31 +143,37 @@ counts are rewrites of the dump; adapter counts are changes to the translation. 
 | decompress_d5_c | 2912 / 2400 | 3296 / 2400 | wrap 512 | struct 256; wrap 512, shr 480, shl 128 | 1 s | < 1 s |
 | compress_d5 | 2912 / 2400 | 3584 / 2400 | wrap 512 | ssa 256, struct 256; wrap 512, shr 384, shl 224 | 1 s | 1 s |
 | decompress_d5 | 2912 / 2400 | 3296 / 2400 | wrap 512 | struct 256; wrap 512, shr 480, shl 128 | < 1 s | < 1 s |
-| compress_d10_c | 3648 / 3456 | 4224 / 3456 | wrap 512 | ssa 512, struct 256; wrap 512, shr 512, shl 192 | 9 s | 9 s |
+| compress_d10_c | 3648 / 3456 | 4224 / 3456 | wrap 512 | ssa 512, struct 256; wrap 512, shr 512, shl 192 | 8 s | 9 s |
 | decompress_d10_c | 3712 / 3264 | 4480 / 3264 | wrap 512 | struct 256; wrap 512, shr 448, shl 256 | < 1 s | < 1 s |
-| compress_d10 | 3648 / 3456 | 4224 / 3456 | wrap 512 | ssa 512, struct 256; wrap 512, shr 512, shl 192 | 9 s | 9 s |
+| compress_d10 | 3648 / 3456 | 4224 / 3456 | wrap 512 | ssa 512, struct 256; wrap 512, shr 512, shl 192 | 8 s | 9 s |
 | decompress_d10 | 3712 / 3264 | 4480 / 3264 | wrap 512 | struct 256; wrap 512, shr 448, shl 256 | < 1 s | < 1 s |
-| compress_d11_c | 3936 / 3712 | 4608 / 3712 | wrap 512 | ssa 512, struct 256; wrap 512, shr 576, shl 224 | 8 s | 9 s |
+| compress_d11_c | 3936 / 3712 | 4608 / 3712 | wrap 512 | ssa 512, struct 256; wrap 512, shr 576, shl 224 | 9 s | 9 s |
 | decompress_d11_c | 4096 / 3552 | 5056 / 3552 | wrap 512 | struct 256; wrap 512, shr 480, shl 320 | < 1 s | < 1 s |
 | compress_d11 | 3936 / 3712 | 4608 / 3712 | wrap 512 | ssa 512, struct 256; wrap 512, shr 576, shl 224 | 9 s | 8 s |
 | decompress_d11 | 4096 / 3552 | 5056 / 3552 | wrap 512 | struct 256; wrap 512, shr 480, shl 320 | 1 s | 1 s |
 | tomsg | 2272 / 2272 | 2944 / 2272 | wrap 512 | ssa 256, struct 256; wrap 512, shr 256, shl 224 | 1 s | < 1 s |
-| frommsg | 2816 / 2560 | 2304 / 2560 | barrier restored 512 | ssa 768, struct 256, barrier 512, neg 256; shr 256 | < 1 s | < 1 s |
-| tobytes | 2176 / 2048 | 2560 / 2048 | none | ssa 256, struct 256; shr 256, shl 128 | < 1 s | 1 s |
+| frommsg | 2816 / 2560 | 2304 / 2560 | barrier restored 512 | ssa 768, struct 256, barrier 512, neg 256; shr 256 | < 1 s | 1 s |
+| tobytes | 2176 / 2048 | 2560 / 2048 | none | ssa 256, struct 256; shr 256, shl 128 | < 1 s | < 1 s |
 | frombytes | 2176 / 1920 | 2944 / 1920 | none | ssa 384, struct 256; shr 128, shl 256 | < 1 s | < 1 s |
 | reduce | 6400 / 6400 | 5376 / 6400 | wrap 768, xor restored 512, barrier restored 512 | ssa 1536, struct 512, barrier 512, neg 256; wrap 768, shr 768 | 22 s | 22 s |
-| tomont | 3072 / 3072 | 3072 / 3072 | wrap 256 | ssa 768, struct 512; wrap 256, shr 256 | 6.4 min | 6.4 min |
+| tomont | 3072 / 3072 | 3072 / 3072 | wrap 256 | ssa 768, struct 512; wrap 256, shr 256 | 6.4 min | 6.6 min |
+| cbd2 | 2880 / 3296 | 2880 / 3296 | wrap 288 | ssa 1120, struct 256; wrap 288, shr 512, shl 96 | < 1 s | < 1 s |
+| cbd3 | 3712 / 3712 | 4096 / 3712 | wrap 384 | ssa 1216, struct 256; wrap 384, shr 576, shl 128 | 1 s | < 1 s |
+| poly_add | 1792 / 1792 | 1792 / 1792 | wrap 256 | struct 768; wrap 256 | < 1 s | < 1 s |
+| poly_sub | 1792 / 1792 | 1792 / 1792 | wrap 256 | struct 768; wrap 256 | < 1 s | 1 s |
+| ct_memcmp | 5446 / 5446 | 3267 / 5447 | xor restored 2177, barrier restored 2 | ssa 5, barrier 2, neg 1; shr 1 | 2 s | 2 s |
+| ct_cmov_zero | 290 / 290 | 194 / 290 | xor restored 64, barrier restored 32 | ssa 64, barrier 32, neg 1; shr 32 | < 1 s | < 1 s |
 
 | Composition | Plugin | OCaml |
 |---|---|---|
-| forward NTT, step 1 | 10 s | 11 s |
-| forward NTT, step 2 | 13 s | 14 s |
-| forward NTT, step 3 | 15 s | 14 s |
+| forward NTT, step 1 | 10 s | 10 s |
+| forward NTT, step 2 | 12 s | 14 s |
+| forward NTT, step 3 | 15 s | 13 s |
 | forward NTT, step 4 | 14 s | 12 s |
-| forward NTT, step 5 | 31 s | 17 s |
-| forward NTT, step 6 | 5.7 min | 14 s |
+| forward NTT, step 5 | 30 s | 17 s |
+| forward NTT, step 6 | 5.7 min | 15 s |
 | forward NTT, step 7 (range and safety) | 11 s | 12 s |
-| inverse NTT, one program with 7 cuts | 9.9 min | 72 s |
+| inverse NTT, one program with 7 cuts | 9.7 min | 71 s |
 | forward NTT, step 7 algebra, 128 butterfly files | 128 of 128 OK, 10 s in total | 128 of 128 OK, 11 s in total |
 
 Step 6 and the inverse NTT were re-run on the same machine for both translations: 341 s and 583 s (plugin), 14 s
@@ -183,8 +190,12 @@ Notes:
 - **Base multiplication.** The plugin leaves the k loads of `c->vec[k].coeffs[0]` untranslated (free inputs, named
   from the source by `gen.py`); with the pre-pass, the OCaml translation has all of them, so the precondition
   covers every cache entry without naming.
-- **reduce and frommsg.** The plugin skips XOR and inline asm (restored by `gen_compress.py`); the OCaml
-  translator translates XOR, and the pre-pass turns the value barriers into assignments.
+- **reduce, frommsg, ct_memcmp, ct_cmov_zero.** The plugin skips XOR and inline asm (restored by
+  `gen_compress.py`); the OCaml translator translates XOR, and the pre-pass turns the value barriers into
+  assignments.
+- **cbd2.** GCC 8.1 merges the four byte loads of `load32_littleendian` into one 32-bit cell; GCC 15 without its
+  bswap pass reads the bytes. The adapter compares the bytes read, not the cells, with the plugin's inputs, and the
+  specification (`gen_compress.cbd_spec`) is stated over either cell width.
 
 ## Adjustments per translator
 
@@ -232,10 +243,12 @@ not supported, or the output is stricter than the GIMPLE; **by design**, deliber
 
 mlkem-native's code meets issue 1 in every function with inlined helpers, and issue 2 wherever
 `mlk_montgomery_reduce` (local `r`) is inlined into a function whose array parameter is `r`: the NTT and inverse
-NTT layers, the scaling, base multiplication and `poly_tomont`. Issue 3
+NTT layers, the scaling, base multiplication and `poly_tomont`; in `ct_cmov_zero` an inlined `int b` takes the place
+of the `uint8_t b` parameter. Issue 3
 needs `-fdisable-tree-bswap` (see [Method](#translation-scriptsocamltranslatesh)). In this verification issues 1
 to 3 cannot affect a result: the pre-pass gives every SSA version its own name and rejects width mismatches, and
-the adapter checks that no variable is assigned twice and that the inputs and outputs are exactly the plugin's.
+the adapter checks that no variable is assigned twice and that the outputs are exactly the plugin's and the inputs
+cover every byte the plugin's translation reads.
 Issues 4, 9, 10 and 12 make correct code fail; they cannot make cv accept a wrong program.
 
 ## Reproducing

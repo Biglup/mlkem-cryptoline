@@ -3,10 +3,14 @@ t_barrett | rc=2: Fatal error: exception Convert.Std.Unsupported("Unsupported ty
 t_basemul_1024 | rc=2: Fatal error: exception Failure("Parser error at build/ocaml/t_basemul_1024.raw:(10253, 30): `.coeffs`") | translated; adapt: r assigned twice (merged SSA versions): add r _192 _203; / shr r r 16@int32;
 t_basemul_512 | rc=2: Fatal error: exception Failure("Parser error at build/ocaml/t_basemul_512.raw:(5645, 30): `.coeffs`") | translated; adapt: r assigned twice (merged SSA versions): add r _118 _129; / shr r r 16@int32;
 t_basemul | rc=2: Fatal error: exception Failure("Parser error at build/ocaml/t_basemul.raw:(7949, 30): `.coeffs`") | translated; adapt: r assigned twice (merged SSA versions): add r _155 _166; / shr r r 16@int32;
+t_cbd2 | rc=2: Fatal error: exception Not_found | translated; adapt: r assigned twice (merged SSA versions): cast r@uint32 _296; / or r@uint32 _1433 _1434;
+t_cbd3 | rc=2: Fatal error: exception Not_found | translated; adapt: r assigned twice (merged SSA versions): cast r@uint32 _172; / or r@uint32 _164 r;
 t_compress_d10 | rc=2: Fatal error: exception Not_found | translated; adapt: d0 assigned twice (merged SSA versions): mul d0 _185 2642263040@uint64; / shr d0 _183 33@uint64;
 t_compress_d11 | rc=2: Fatal error: exception Not_found | translated; adapt: d0 assigned twice (merged SSA versions): mul d0 _397 5284526080@uint64; / shr d0 _395 33@uint64;
 t_compress_d4 | rc=2: Fatal error: exception Not_found | translated; adapt: d0 assigned twice (merged SSA versions): mul d0 _212 1290160@uint32; / mul d0 _205 1290160@uint32;
 t_compress_d5 | rc=2: Fatal error: exception Not_found | translated; adapt: d0 assigned twice (merged SSA versions): mul d0 _259 1290176@uint32; / mul d0 _252 1290176@uint32;
+t_ct_cmov_zero | rc=2: Fatal error: exception Failure("Parser error at build/ocaml/t_ct_cmov_zero.raw:(208, 22): `__volatile__`") | translated; adapt: b has two types, uint8 and int32: cast b@int32 _29;
+t_ct_memcmp | rc=2: Fatal error: exception Failure("Parser error at build/ocaml/t_ct_memcmp.raw:(10894, 22): `__volatile__`") | rc=2: Fatal error: exception Failure("Failed to dereference the variable b")
 t_dcompress_d10 | rc=2: Fatal error: exception Not_found | translated; adapt: d0 assigned twice (merged SSA versions): mul d0 _185 2642263040@uint64; / shr d0 _183 33@uint64;
 t_dcompress_d11 | rc=2: Fatal error: exception Not_found | translated; adapt: d0 assigned twice (merged SSA versions): mul d0 _397 5284526080@uint64; / shr d0 _395 33@uint64;
 t_dcompress_d4 | rc=2: Fatal error: exception Not_found | translated; adapt: d0 assigned twice (merged SSA versions): mul d0 _212 1290160@uint32; / mul d0 _205 1290160@uint32;
@@ -39,6 +43,8 @@ t_ntt_layer4 | rc=2: Fatal error: exception Convert.Std.Unsupported("Unsupported
 t_ntt_layer5 | rc=2: Fatal error: exception Convert.Std.Unsupported("Unsupported type: int16") | rc=2: Fatal error: exception Failure("Failed to dereference the variable r")
 t_ntt_layer6 | rc=2: Fatal error: exception Convert.Std.Unsupported("Unsupported type: int16") | rc=2: Fatal error: exception Failure("Failed to dereference the variable r")
 t_ntt_layer7 | rc=2: Fatal error: exception Convert.Std.Unsupported("Unsupported type: int16") | rc=2: Fatal error: exception Failure("Failed to dereference the variable r")
+t_poly_add | rc=2: Fatal error: exception Not_found | translated; sanity checks pass
+t_poly_sub | rc=2: Fatal error: exception Not_found | translated; sanity checks pass
 t_reduce | rc=2: Fatal error: exception Failure("Parser error at build/ocaml/t_reduce.raw:(4888, 22): `__volatile__`") | translated; adapt: b assigned twice (merged SSA versions): cast b@int32 _39; / cast b@int32 _32;
 t_tobytes | rc=2: Fatal error: exception Not_found | translated; adapt: t0 assigned twice (merged SSA versions): cast t0@uint16 _62; / cast t0@uint16 _73;
 t_tomont | rc=2: Fatal error: exception Not_found | translated; adapt: r read before it has a type: cast _31@int16 r;

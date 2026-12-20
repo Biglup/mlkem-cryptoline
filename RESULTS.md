@@ -46,7 +46,7 @@ The three base proofs state the congruence as a bit-vector predicate (`eqsmod`),
 | inverse NTT layer L = 1..7 | each butterfly is Gentleman–Sande (mod q); bound q → q | `proofs/c/g_invnttL.cl` | 8 s – 11 s |
 | inverse NTT scaling | r ≡ 512 a (mod q), \|r\| < q | `proofs/c/g_invscale.cl` | 8 s |
 | **mlk_poly_ntt_c** | \|a\| < q ⇒ output ≡ NTT(a) (mod q), \|output\| < 8q | `proofs/compose/s_ntt1..7.cl`, `build/b7/` | 7.5 min in total |
-| **mlk_poly_invntt_tomont_c** | output ≡ 2^16 · NTT⁻¹(a) (mod q), \|output\| < q, any int16 input | `proofs/compose/c_invntt.cl` | 9.9 min |
+| **mlk_poly_invntt_tomont_c** | output ≡ 2^16 · NTT⁻¹(a) (mod q), \|output\| < q, any int16 input | `proofs/compose/c_invntt.cl` | 9.7 min |
 
 NTT(a) is FIPS 203 Algorithm 9 written as sums: â[2i] = Σⱼ a[2j] ζ^((2 BitRev7(i)+1) j), and likewise for odd
 indices. It is not written as a butterfly network.
@@ -96,13 +96,12 @@ ByteEncode_d, bit d·j + i of the output is bit i of coefficient j.
 |---|---|---|---|
 | poly_cbd2, poly_cbd3 | output = SamplePolyCBD_η(bytes), FIPS 203 Algorithm 8, without the final reduction mod q (\|f_i\| ≤ η) | `proofs/c/g_cbd2.cl`, `g_cbd3.cl` | < 1 s, 1 s |
 | poly_add, poly_sub | r = r ± b, given that every result fits in int16 | `proofs/c/g_poly_add.cl`, `g_poly_sub.cl` | < 1 s |
-| ct_memcmp (1088 bytes, the ML-KEM-768 ciphertext) | returns 0 if the strings are equal and 0xFF otherwise | `proofs/c/g_ct_memcmp.cl` | 3 s |
+| ct_memcmp (1088 bytes, the ML-KEM-768 ciphertext) | returns 0 if the strings are equal and 0xFF otherwise | `proofs/c/g_ct_memcmp.cl` | 2 s |
 | ct_cmov_zero (32 bytes) | r := x if b = 0, otherwise r is unchanged | `proofs/c/g_ct_cmov_zero.cl` | < 1 s |
 
 mlkem-native's CBMC contracts already state the results of poly_add, poly_sub, ct_memcmp and ct_cmov_zero; these
 proofs check them again with a different tool. For SamplePolyCBD the contracts state only |f_i| ≤ η. The two
-constant-time helpers are built from XORs and value barriers, so they exercise the adjustments below. Times from a
-2-core x86_64 run; the full run in `logs/` predates these proofs.
+constant-time helpers are built from XORs and value barriers, so they exercise the adjustments below.
 
 ### Adjustments to the translation
 
