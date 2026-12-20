@@ -58,11 +58,11 @@ def bridge(body):
                 return None
             s = "+" if op == "uadd" else "-"
             return (f"({a[0]} {s} {b[0]})", f"({a[1]} {s} {b[1]})")
-        if op == "umul" and re.match(r"^\(?-?0x[0-9a-f]+\)?$", args[1]):
+        if op == "umul" and re.match(r"^\(?-?(?:0x[0-9a-f]+|\d+)\)?$", args[1]):
             a = expr(args[0])
             if a is None:
                 return None
-            c = int(args[1].strip("()"), 16)
+            c = int(args[1].strip("()"), 0)
             return (f"({a[0]} * {c})", f"({a[1]} * {c}@32)")
         return None
 
