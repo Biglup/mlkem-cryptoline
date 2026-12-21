@@ -90,6 +90,19 @@
    cl    | shl _3 _2 4@int8;
    cl    | cast r_offset_0@int8 _3;
    cl    | { true && true }
+== shl_unsigned.c: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *r_4(D);
+   gimple|   _2 = _1 << 4;
+   gimple|   *r_4(D) = _2;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@uint32 r_offset_0;
+   cl    | shl _2 _1 4@uint32;
+   cl    | cast r_offset_0@uint32 _2;
+   cl    | { true && true }
 == shr.c: translator rc=0
    gimple|   <bb 2> [local count: 1073741824]:
    gimple|   _1 = *r_4(D);
@@ -102,6 +115,28 @@
    cl    | cast _1@uint32 r_offset_0;
    cl    | shr _2 _1 4@uint32;
    cl    | cast r_offset_0@uint32 _2;
+   cl    | { true && true }
+== shr_signed.c: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *r_4(D);
+   gimple|   _2 = _1 >> 4;
+   gimple|   *r_4(D) = _2;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int32 r_offset_0;
+   cl    | shr _2 _1 4@int32;
+   cl    | cast r_offset_0@int32 _2;
+   cl    | { true && true }
+== structcopy.c: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   *r_2(D) = *a_3(D);
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | nop;
    cl    | { true && true }
 == typedef.c: translator rc=2
    gimple|   <bb 2> [local count: 1073741824]:
@@ -125,7 +160,9 @@
    cl    | cast r_offset_0@uint16 load_dst;
    cl    | { true && true }
 == conststore.cl: Fatal error: exception Parsers.Common.ParseError("Parse failure at line 9. Widths of range expressions mismatch: r_offset_0 (width 64), 0@8 (width 8)")
-== shl.cl: Procedure verification: [FAILED] 0.0058 seconds (1 safety condition failed)
-== shl_wrap.cl: Procedure verification: [OK] 0.0029 seconds
+== shl.cl: Procedure verification: [FAILED] 0.0031 seconds (1 safety condition failed)
+== shl_unsigned.cl: Procedure verification: [FAILED] 0.0048 seconds (1 safety condition failed)
+== shl_wrap.cl: Procedure verification: [OK] 0.0027 seconds
 == shr.cl: Procedure verification: [FAILED] 0.0030 seconds (1 safety condition failed)
-== shr_split.cl: Procedure verification: [OK] 0.0048 seconds
+== shr_signed.cl: Procedure verification: [FAILED] 0.0024 seconds (1 safety condition failed)
+== shr_split.cl: Procedure verification: [OK] 0.0028 seconds

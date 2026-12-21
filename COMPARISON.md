@@ -25,7 +25,7 @@ compared with `logs/verify.txt` and `logs/controls.txt`.
 | GIMPLE statements → instructions | statements skipped (XOR, inline asm, some struct loads) | one instruction per statement, checked |
 | C proofs (per function, composition steps, butterflies) | 186 of 186 OK, 42 min | 186 of 186 OK, 27 min |
 | C controls | 162 of 162 rejected | 163 of 163 rejected (one more: `m_ntt1_zeta`) |
-| Silent mistranslations possible | none found; skipped statements leave free inputs, which can only make a proof fail | 3 kinds (issues 1 to 3); excluded by the pre-pass and the adapter's checks |
+| Silent mistranslations possible | none found; skipped statements leave free inputs, which can only make a proof fail | 4 kinds (issues 1 to 3, 14); excluded by the pre-pass and the adapter's checks |
 
 Same specification, same verdict: every property proved from the plugin's translation is also proved from the OCaml
 translator's, and every control is rejected. The OCaml translator accepts none of mlkem-native's functions as
@@ -216,40 +216,47 @@ Notes:
 
 ## OCaml translator issues
 
-Each issue has a minimal reproducer in `scripts/ocaml/issues/`. `run.sh` compiles each C file with GCC 15 `-O2`,
-translates it, and checks each `.cl` file with `cv -isafety`; its output is in `logs/ocaml-issues.txt`. Line
-numbers refer to gcc2cryptoline `70c9367`, directory `ocaml/`.
+The OCaml translator is work in progress: its converter was added in gcc2cryptoline commit `ed1905f` ("Add
+conversion to CryptoLine (WIP)"), and `70c9367` (July 12, 2025) is still the latest commit. Its documentation is
+one line (`ocaml/README.txt`: `gcc -c -funroll-all-loops -fdump-tree-optimized=<file name>`); none of the items
+below is documented, and no command-line option (`-f`, `-set`, `-allow_branches`) avoids any of them.
 
-Effect: **silent**, the translator prints a program that does not compute what the GIMPLE computes, with no
-message; **rejected**, cv rejects the translation of correct code; **stops**, the translator exits with an error.
-Class, conservatively: **bug**, the output is wrong for input the translator accepts; **limitation**, the input is
-not supported, or the output is stricter than the GIMPLE; **by design**, deliberate.
+Each item has a minimal reproducer in `scripts/ocaml/issues/`. `run.sh` compiles each C file with GCC 15 `-O2`,
+translates it, and checks each `.cl` file with `cv -isafety`; its output is in `logs/ocaml-issues.txt`. The same
+results were obtained with the README's flags and at `-O1` and `-O3`. Line numbers refer to `70c9367`, directory
+`ocaml/`. Each item was re-checked independently, with further inputs, before publication.
+
+Effect: **silent**, the translator exits normally and prints a program that does not compute what the GIMPLE
+computes; **rejected**, cv rejects the translation of code whose GIMPLE is well defined; **stops**, the translator
+exits with an error. Class: **bug**, wrong output for input the translator accepts; **limitation**, input not yet
+supported, or output stricter than the GIMPLE; **by design**, deliberate or shared with the C++ plugin.
 
 | # | Issue | Reproducer | Observed | Location | Effect | Class |
 |---|---|---|---|---|---|---|
-| 1 | SSA versions of a variable share one CryptoLine variable, also while both are live | `merge.c` | `t_4 = *r; t_5 = t_4 + 1; _1 = t_4 + t_5` becomes `add t t 1@int32; add _1 t t;`: 2(x + 1) instead of 2x + 1 | `convert/std.ml:144-170` (`dessa_gvar`, `mkclvar`), `181-197` (`build_var_map`) | silent | bug |
-| 2 | A local with the base name of a pointer parameter replaces the parameter | `param_local.c` (inlined `int r` in `f(int *r)`) | the load and the store of `r[1]` become the local `r` | `convert/std.ml:181-197`, `829-831`, `398-401` | silent | bug |
-| 3 | The access type of `MEM <T> [...]` is ignored; a cell is named by base and offset | `width.c` (two byte loads merged by GCC into `MEM <short unsigned int>`) | `cast load_dst@uint16 a_offset_0`: a one-byte load | `convert/std.ml:398-401` | silent | bug |
-| 4 | A constant stored through a pointer gets the pointer's width | `conststore.c` (`*r = 0`, `unsigned char *r`) | `mov r_offset_0 0@int64`; cv: "Widths of range expressions mismatch" (`conststore.cl`) | `parser/gimpleParser.mly:256` (`Assign` typed `Void`); `convert/std.ml:281`, `426-447` | rejected | bug |
-| 5 | `__volatile__` is not a keyword; inline asm is not converted | `asm.c` (value barrier) | parse error at `__volatile__` | `parser/gimpleLexer.mll:10-21`; `convert/std.ml:672` | stops | limitation |
-| 6 | Struct member accesses | `member.c` (`p->coeffs[1]`), `member_nested.c` (`p->vec[1].coeffs[k]`) | `Not_found`; parse error at `.coeffs` | `gimple/unroll.ml:8` (a field name has no `_`); `parser/gimpleParser.mly:189-205` | stops | limitation |
-| 7 | Unary minus | `neg.c` | `Failed to convert the operand -_1` | `convert/std.ml:389-402` (no `Neg` case) | stops | limitation |
-| 8 | Typedef names in types | `typedef.c` (`int16_t`, `int32_t`) | `Unsupported type` | `parser/gimpleParser.mly:151`; `convert/std.ml:76`, `101` | stops | limitation |
-| 9 | `>>` becomes `shr`, whose safety condition requires the shifted-out bits to be 0 | `shr.c`, `shr.cl` | `shr.cl` fails; with `split`, `shr_split.cl` verifies | `convert/std.ml:558-559` | rejected | limitation |
-| 10 | `<<` becomes `shl`, which must not lose bits; GIMPLE's `<<` wraps in its type | `shl.c`, `shl.cl` | `shl.cl` fails; with the widened shift, `shl_wrap.cl` verifies | `convert/std.ml:555-556` | rejected | limitation |
-| 11 | No parameters, types or specification in the output | every reproducer | `proc f (...) =` with `{ true && true }` | `main/std.ml:69`; `convert/std.ml:836-837` | — | by design |
+| 1 | SSA indices are dropped, so all versions of a variable map to one CryptoLine variable; wrong when two versions are live at the same time | `merge.c` | `t_4 = *r; t_5 = t_4 + 1; _1 = t_4 + t_5` becomes `add t t 1@int32; add _1 t t;`: 2(x + 1) instead of 2x + 1 | `convert/std.ml:144-162` (`dessa_gvar`), `164-170` (`mkclvar`), `181-197` (`build_var_map`), `199-201` (`find_gvar`) | silent | bug |
+| 2 | The variable map is keyed by base name, so a local (for example from inlining) replaces a parameter of the same name. Same root cause as 1 | `param_local.c` (inlined `int r` in `f(int *r)`) | the load and the store of `r[1]` (`MEM[(int *)r + 4B]`) become the local `r`; for `*r` the translator stops with "Failed to dereference the variable r" instead | `convert/std.ml:181-197`, `829-831`; `172-176`, `338-341`, `398-401` | silent | bug |
+| 3 | The access type of `MEM <T> [(U *) p + k]` is ignored, for loads and stores | `width.c` (two byte loads merged by GCC into `MEM <short unsigned int>`) | `cast load_dst@uint16 a_offset_0`: an access to the single cell `a_offset_0` of the pointee type | `convert/std.ml:398-401`; cell type from `172-176` | silent | bug |
+| 4 | A constant stored through a pointer is typed `int64`: untyped assignments parse with type `Void`, which converts to the pointer width, and the constant case excludes pointers | `conststore.c` (`*r = 0`, `unsigned char *r`) | `mov r_offset_0 0@int64`; cv accepts the program, but the cell becomes 64 bits wide, so a range specification at its real width is rejected ("Widths of range expressions mismatch", `conststore.cl`) | `parser/gimpleParser.mly:256`; `convert/std.ml:100`, `437-447` | rejected | bug |
+| 5 | Volatile asm does not parse (no `__volatile__` keyword); other asm parses but is not converted | `asm.c` (empty asm value barrier) | parse error at `__volatile__`; without `volatile`: "Unsupported instruction conversion: [ASM]" | `parser/gimpleLexer.mll:10-21`, `parser/gimpleParser.mly:238-245`; `convert/std.ml:672` | stops | limitation |
+| 6 | Struct member and array-element operands are parsed but not converted; `a->b[i].c[j]` does not parse | `member.c` (`p->coeffs[1]`), `member_nested.c` (`p->vec[1].coeffs[k]`) | `Not_found` (`gimple/unroll.ml:8`, when the field name has no `_`; otherwise "Failed to convert the operand"); parse error at `.coeffs` | `convert/std.ml:389-402` (no `Member`/`Element` case); `parser/gimpleParser.mly:189-205` | stops | limitation |
+| 7 | Negation of a variable is parsed but not converted | `neg.c` | `Failed to convert the operand -_1` | `convert/std.ml:389-402` (no `Neg` case) | stops | limitation |
+| 8 | Types printed by typedef name are not converted: `intN_t`/`uintN_t` have their own tokens, other names become `Typedef`, and the converter handles neither | `typedef.c` (`int16_t`, `int32_t`) | `Unsupported type: int32` | `parser/gimpleLexer.mll:109-111`, `parser/gimpleParser.mly:144-145`, `151`; `convert/std.ml:76`, `101` | stops | limitation |
+| 9 | `>>` always becomes `shr`, which is safe only if the shifted-out bits (and, for signed types, the sign bit) are 0; the C++ plugin emits `split`/`ssplit` here | `shr.c`, `shr_signed.c` | `shr.cl` and `shr_signed.cl` fail; with `split`, `shr_split.cl` verifies | `convert/std.ml:558-559` | rejected | limitation |
+| 10 | `<<` becomes `shl`, which must not lose bits, whereas GIMPLE's `<<` wraps in its type. The C++ plugin also treats `<<` as non-wrapping | `shl_unsigned.c` (`unsigned`), `shl.c` (GCC 15 narrows `(signed char)(x << 4)`) | `shl_unsigned.cl`, `shl.cl` fail; with the widened shift, `shl_wrap.cl` verifies | `convert/std.ml:555-556` | rejected | by design (as the plugin) |
+| 11 | The procedure header is the literal `proc f (...) =`, with no parameter list, and the pre- and postconditions are `true && true` | every reproducer | inputs and specification must be written by hand | `main/std.ml:69`; `convert/std.ml:836-837` | — | by design |
 | 12 | Unsigned `+`, `-`, `*` become the non-wrapping `add`, `sub`, `mul` | `reduce` | rejected where C wraps | `convert/std.ml:466`, `485`, `518` | rejected | by design (as the plugin) |
-| 13 | The debug trace and the GIMPLE echo go to stdout with the program | every run | the program must be cut out of the output | `convert/std.ml:10-11`; `main/std.ml:62-64` | — | limitation |
+| 13 | The debug trace and the GIMPLE echo go to stdout with the program (`enable_debug` is always true) | every run | the program must be cut out of the output | `convert/std.ml:10-11`, `562`; `main/std.ml:62-64` | — | limitation |
+| 14 | A whole-struct assignment produces no instruction | `structcopy.c` (`*r = *a`, `poly *r, *a`) | `proc f (...) = ... nop;`, exit code 0 | `convert/std.ml:432-435` (likely: the pointer-to-pointer case of `convert_instr_assign`) | silent | bug |
 
 mlkem-native's code meets issue 1 in every function with inlined helpers, and issue 2 wherever
 `mlk_montgomery_reduce` (local `r`) is inlined into a function whose array parameter is `r`: the NTT and inverse
 NTT layers, the scaling, base multiplication and `poly_tomont`; in `ct_cmov_zero` an inlined `int b` takes the place
-of the `uint8_t b` parameter. Issue 3
-needs `-fdisable-tree-bswap` (see [Method](#translation-scriptsocamltranslatesh)). In this verification issues 1
-to 3 cannot affect a result: the pre-pass gives every SSA version its own name and rejects width mismatches, and
-the adapter checks that no variable is assigned twice and that the outputs are exactly the plugin's and the inputs
-cover every byte the plugin's translation reads.
-Issues 4, 9, 10 and 12 make correct code fail; they cannot make cv accept a wrong program.
+of the `uint8_t b` parameter. Issue 3 needs `-fdisable-tree-bswap` (see
+[Method](#translation-scriptsocamltranslatesh)). In this verification issues 1 to 3 and 14 cannot affect a result:
+the pre-pass gives every SSA version its own name and rejects width mismatches, and the adapter checks that every
+GIMPLE statement gives one instruction, that no variable is assigned twice, that the outputs are exactly the
+plugin's, and that the inputs cover every byte the plugin's translation reads. Issues 4, 9, 10 and 12 make correct
+code fail; they cannot make cv accept a wrong program.
 
 ## Reproducing
 
