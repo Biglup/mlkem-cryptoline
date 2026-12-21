@@ -1,0 +1,32 @@
+proc main () = 
+{
+  true
+  &&
+  true
+}
+
+
+/* Start with undefined rhs */
+mov b2@uint32 _;
+/* End with undefined rhs */
+
+
+
+/* BB's index is 2 */
+
+/* __asm__ __volatile__("nop" : "=r" b_2 : "0" b_1(D)); */
+/* _3 = b_2 + 1; */
+uadd v3 b2 0x1@uint32;
+/* return _3; */
+
+
+/* Start with unused lhs */
+mov _ v3@uint32;
+/* End with unsed lhs */
+
+
+{
+  true
+  &&
+  true
+}

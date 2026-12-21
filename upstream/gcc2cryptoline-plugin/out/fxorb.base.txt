@@ -1,0 +1,40 @@
+proc main () = 
+{
+  true
+  &&
+  true
+}
+
+
+/* Start with undefined rhs */
+mov a3@uint32 _;
+mov b4@uint32 _;
+/* End with undefined rhs */
+
+
+
+/* BB's index is 2 */
+
+/* _1 = a_3(D) < b_4(D); */
+subb v1 dontcare a3 b4;
+vpc v1@uint8 v1@uint1;
+/* _2 = b_4(D) <= 4; */
+add tmp_for_compare value 1@0x4@uint32;
+subb v2 dontcare b4 tmp_for_compare;
+vpc v2@uint8 v2@uint1;
+/* _5 = _1 ^ _2; */
+/* TODO: Skip translation for bit xor */
+/* return _5; */
+
+
+/* Start with unused lhs */
+mov _ v1@uint8;
+mov _ v2@uint8;
+/* End with unsed lhs */
+
+
+{
+  true
+  &&
+  true
+}

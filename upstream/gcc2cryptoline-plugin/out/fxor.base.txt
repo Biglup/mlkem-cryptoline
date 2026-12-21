@@ -1,0 +1,29 @@
+proc main () = 
+{
+  true
+  &&
+  true
+}
+
+
+/* Start with undefined rhs */
+/* End with undefined rhs */
+
+
+
+/* BB's index is 2 */
+
+/* _3 = a_1(D) ^ b_2(D); */
+/* TODO: Skip translation for bit xor */
+/* return _3; */
+
+
+/* Start with unused lhs */
+/* End with unsed lhs */
+
+
+{
+  true
+  &&
+  true
+}

@@ -1,0 +1,25 @@
+master_barrett.cl        Fatal error: exception Parsers.Common.ParseError("Parse failure at line 11. Two sources should have 
+master_mla4_vec.cl       Fatal error: exception Parsers.Common.ParseError("Parse failure at line 7. Two sources should have t
+master_mla_vec.cl        Fatal error: exception Parsers.Common.ParseError("Parse failure at line 7. Two sources should have t
+master_mls4_lane.cl      Fatal error: exception Parsers.Common.ParseError("Parse failure at line 7. Two sources should have t
+master_mls4_vec.cl       Fatal error: exception Parsers.Common.ParseError("Parse failure at line 7. Two sources should have t
+master_mls_lane.cl       Fatal error: exception Parsers.Common.ParseError("Parse failure at line 7. Two sources should have t
+master_mls_vec.cl        Fatal error: exception Parsers.Common.ParseError("Parse failure at line 7. Two sources should have t
+master_mul4_lane.cl      FAILED (4 safety conditions failed)
+master_mul4_vec.cl       FAILED (4 safety conditions failed)
+master_mul_lane.cl       timeout 120 s (4 safety conditions failed)
+master_mul_vec.cl        timeout 120 s (4 safety conditions failed)
+patched_barrett.cl       OK
+patched_mla4_vec.cl      OK
+patched_mla_vec.cl       OK
+patched_mls4_lane.cl     OK
+patched_mls4_vec.cl      OK
+patched_mls_lane.cl      OK
+patched_mls_vec.cl       OK
+patched_mul4_lane.cl     OK
+patched_mul4_vec.cl      OK
+patched_mul_lane.cl      OK
+patched_mul_vec.cl       OK
+control_mls4_lane.cl     FAILED
+control_mls_lane.cl      FAILED
+control_mul_vec.cl       FAILED

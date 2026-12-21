@@ -1,0 +1,33 @@
+proc main () = 
+{
+  true
+  &&
+  true
+}
+
+
+/* Start with undefined rhs */
+mov a1@uint32 _;
+mov b2@uint32 _;
+/* End with undefined rhs */
+
+
+
+/* BB's index is 2 */
+
+/* _3 = a_1(D) ^ b_2(D); */
+/* TODO: Bitwise Xor , may need assert and assume */
+xor uint32 v3 a1 b2;
+/* return _3; */
+
+
+/* Start with unused lhs */
+mov _ v3@uint32;
+/* End with unsed lhs */
+
+
+{
+  true
+  &&
+  true
+}

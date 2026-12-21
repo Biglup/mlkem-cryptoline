@@ -1,0 +1,53 @@
+proc main () = 
+{
+  true
+  &&
+  true
+}
+
+
+/* Start with undefined rhs */
+mov a2@int32 _;
+mov b3@int32 _;
+mov c6@int32 _;
+/* End with undefined rhs */
+
+
+
+/* BB's index is 2 */
+
+/* tmp_4 = a_2(D) + b_3(D); */
+sadd tmp4 a2 b3;
+/* r_5 = tmp_4 << 2; */
+ssplit tmp1 tmp2 tmp4 30;
+shl r5 tmp2 2;
+/* TODO: check tmp1 heuristic */
+assert true && tmp1 = 0@32;
+assume tmp1 = 0 && true;
+/* tmp_7 = tmp_4 * c_6(D); */
+smul tmp7 tmp4 c6;
+/* _1 = tmp_7 << 3; */
+ssplit tmp1 tmp2 tmp7 29;
+shl v1 tmp2 3;
+/* TODO: check tmp1 heuristic */
+assert true && tmp1 = 0@32;
+assume tmp1 = 0 && true;
+/* r_8 = _1 + r_5; */
+sadd r8 v1 r5;
+/* tmp_9 = tmp_7 - b_3(D); */
+ssub tmp9 tmp7 b3;
+/* _10 = r_8 + tmp_9; */
+sadd v10 r8 tmp9;
+/* return _10; */
+
+
+/* Start with unused lhs */
+mov _ v10@int32;
+/* End with unsed lhs */
+
+
+{
+  true
+  &&
+  true
+}

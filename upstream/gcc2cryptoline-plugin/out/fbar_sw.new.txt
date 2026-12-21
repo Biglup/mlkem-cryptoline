@@ -1,0 +1,33 @@
+proc main () = 
+{
+  true
+  &&
+  true
+}
+
+
+/* Start with undefined rhs */
+mov a2@int64 _;
+/* End with undefined rhs */
+
+
+
+/* BB's index is 2 */
+
+/* __asm__("" : "=r" a_2 : "0" b_1(D)); */
+/* TODO: Skip translation for inline asm */
+/* _3 = a_2 + 1; */
+sadd v3 a2 0x1@int64;
+/* return _3; */
+
+
+/* Start with unused lhs */
+mov _ v3@int64;
+/* End with unsed lhs */
+
+
+{
+  true
+  &&
+  true
+}

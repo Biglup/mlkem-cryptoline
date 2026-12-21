@@ -1,0 +1,7 @@
+proc main (int32 a1) =
+{ true && and [ 0@32 <=s a1, a1 <s 268435456@32 ] }
+ssplit tmp1 tmp2 a1 29;
+shl v2 tmp2 3;
+assert true && tmp1 = 0@32;
+assume tmp1 = 0 && true;
+{ v2 = a1 * 8 && true }

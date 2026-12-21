@@ -1,0 +1,36 @@
+proc main () = 
+{
+  true
+  &&
+  true
+}
+
+
+/* Start with undefined rhs */
+mov a2@int16 _;
+mov b3@int16 _;
+/* End with undefined rhs */
+
+
+
+/* BB's index is 2 */
+
+/* _1 = a_2(D) | b_3(D); */
+/* TODO: Bitwise And/Or , may need assert and assume */
+or int16 v1 a2 b3;
+/* _4 = _1 & 85; */
+/* TODO: Bitwise And/Or , may need assert and assume */
+and int16 v4 v1 0x55@int16;
+/* return _4; */
+
+
+/* Start with unused lhs */
+mov _ v4@int16;
+/* End with unsed lhs */
+
+
+{
+  true
+  &&
+  true
+}

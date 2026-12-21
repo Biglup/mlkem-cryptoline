@@ -1,0 +1,971 @@
+== asm.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   b_3 = *r_2(D);
+   gimple|   __asm__ __volatile__("" : "=r" b_4 : "0" b_3);
+   gimple|   *r_2(D) = b_4;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Parser error at asm.gimple:(10, 22): `__volatile__`")
+== asm.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast b@int32 r_offset_0;
+   cl    | cast b@int32 b;
+   cl    | cast r_offset_0@int32 b;
+   cl    | { true && true }
+== asm_clobber.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   b_3 = *r_2(D);
+   gimple|   __asm__ __volatile__("" : "=r" b_5 : "0" b_3 : "memory");
+   gimple|   *r_2(D) = b_5;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Parser error at asm_clobber.gimple:(10, 22): `__volatile__`")
+== asm_clobber.c [this PR]: translator rc=2
+   error | Fatal error: exception Convert.Std.Unsupported("Unsupported instruction conversion: [ASM] __asm__(\"\" : \"=r\"b_5 : \"0\"b_3 : memory)")
+== asm_other.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   b_3 = *r_2(D);
+   gimple|   __asm__ __volatile__("" : "=r" c_4 : "r" b_3);
+   gimple|   *r_2(D) = c_4;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Parser error at asm_other.gimple:(11, 22): `__volatile__`")
+== asm_other.c [this PR]: translator rc=2
+   error | Fatal error: exception Convert.Std.Unsupported("Unsupported instruction conversion: [ASM] __asm__(\"\" : \"=r\"c_4 : \"r\"b_3 : none)")
+== asm_tied.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *a_4(D);
+   gimple|   __asm__("" : "=r" b_5 : "0" _1);
+   gimple|   _2 = b_5 + 1;
+   gimple|   *r_6(D) = _2;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Convert.Std.Unsupported("Unsupported instruction conversion: [ASM] __asm__(\"\" : \"=r\"b_5 : \"0\"_1 : none)")
+== asm_tied.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@uint16 a_offset_0;
+   cl    | cast b@uint16 _1;
+   cl    | add _2 b 1@uint16;
+   cl    | cast r_offset_0@uint16 _2;
+   cl    | { true && true }
+== conststore.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   *r_4(D) = 0;
+   gimple|   _1 = MEM[(unsigned char *)r_4(D) + 1B];
+   gimple|   _2 = _1 | 1;
+   gimple|   MEM[(unsigned char *)r_4(D) + 1B] = _2;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | mov r_offset_0 0@int64;
+   cl    | cast _1@uint8 r_offset_1;
+   cl    | or _2@uint8 _1 1@uint8;
+   cl    | cast r_offset_1@uint8 _2;
+   cl    | { true && true }
+== conststore.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | mov r_offset_0 0@uint8;
+   cl    | cast _1@uint8 r_offset_1;
+   cl    | or _2@uint8 _1 1@uint8;
+   cl    | cast r_offset_1@uint8 _2;
+   cl    | { true && true }
+== conststore_mem.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   MEM[(short int *)r_1(D) + 2B] = -5;
+   gimple|   MEM[(unsigned int *)s_4(D) + 8B] = 7;
+   gimple|   *r_1(D) = 0;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | mov r_offset_2 (-5)@int64;
+   cl    | mov s_offset_8 7@int64;
+   cl    | mov r_offset_0 0@int64;
+   cl    | { true && true }
+== conststore_mem.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | mov r_offset_2 (-5)@int16;
+   cl    | mov s_offset_8 7@uint32;
+   cl    | mov r_offset_0 0@int16;
+   cl    | { true && true }
+== i_asm.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   b_3 = *r_2(D);
+   gimple|   __asm__ __volatile__("" : "=r" b_4 : "0" b_3);
+   gimple|   *r_2(D) = b_4;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Parser error at i_asm.gimple:(10, 22): `__volatile__`")
+== i_asm.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast b@int32 r_offset_0;
+   cl    | cast b@int32 b;
+   cl    | cast r_offset_0@int32 b;
+   cl    | { true && true }
+== i_conststore.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   *r_4(D) = 0;
+   gimple|   _1 = MEM[(unsigned char *)r_4(D) + 1B];
+   gimple|   _2 = _1 | 1;
+   gimple|   MEM[(unsigned char *)r_4(D) + 1B] = _2;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | mov r_offset_0 0@int64;
+   cl    | cast _1@uint8 r_offset_1;
+   cl    | or _2@uint8 _1 1@uint8;
+   cl    | cast r_offset_1@uint8 _2;
+   cl    | { true && true }
+== i_conststore.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | mov r_offset_0 0@uint8;
+   cl    | cast _1@uint8 r_offset_1;
+   cl    | or _2@uint8 _1 1@uint8;
+   cl    | cast r_offset_1@uint8 _2;
+   cl    | { true && true }
+== i_member.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = p_3(D)->coeffs[1];
+   gimple|   *r_4(D) = _1;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Not_found
+== i_member.c [this PR]: translator rc=2
+   error | Fatal error: exception Not_found
+== i_member_nested.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = p_3(D)->vec[1].coeffs[k_4(D)];
+   gimple|   *r_5(D) = _1;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Parser error at i_member_nested.gimple:(9, 28): `.coeffs`")
+== i_member_nested.c [this PR]: translator rc=2
+   error | Fatal error: exception Failure("Parser error at i_member_nested.gimple:(9, 28): `.coeffs`")
+== i_merge.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   t_4 = *r_3(D);
+   gimple|   t_5 = t_4 + 1;
+   gimple|   _1 = t_4 + t_5;
+   gimple|   *r_3(D) = _1;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast t@int32 r_offset_0;
+   cl    | add t t 1@int32;
+   cl    | add _1 t t;
+   cl    | cast r_offset_0@int32 _1;
+   cl    | { true && true }
+== i_merge.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast t@int32 r_offset_0;
+   cl    | add t t 1@int32;
+   cl    | add _1 t t;
+   cl    | cast r_offset_0@int32 _1;
+   cl    | { true && true }
+== i_neg.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *r_4(D);
+   gimple|   _2 = -_1;
+   gimple|   *r_4(D) = _2;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Failed to convert the operand -_1")
+== i_neg.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int32 r_offset_0;
+   cl    | sub _2 0@int32 _1;
+   cl    | cast r_offset_0@int32 _2;
+   cl    | { true && true }
+== i_param_local.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = MEM[(int *)r_2(D) + 4B];
+   gimple|   r_4 = _1 * 3;
+   gimple|   MEM[(int *)r_2(D) + 4B] = r_4;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int32 r;
+   cl    | mul r _1 3@int32;
+   cl    | cast r@int32 r;
+   cl    | { true && true }
+== i_param_local.c [this PR]: translator rc=2
+   error | Fatal error: exception Convert.Std.Unsupported("Local variable r has the same name as a parameter")
+== i_shl.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *a_5(D);
+   gimple|   _2 = (signed char) _1;
+   gimple|   _3 = _2 << 4;
+   gimple|   *r_6(D) = _3;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int16 a_offset_0;
+   cl    | cast _2@int8 _1;
+   cl    | shl _3 _2 4@int8;
+   cl    | cast r_offset_0@int8 _3;
+   cl    | { true && true }
+== i_shl.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int16 a_offset_0;
+   cl    | cast _2@int8 _1;
+   cl    | shl _3 _2 4@int8;
+   cl    | cast r_offset_0@int8 _3;
+   cl    | { true && true }
+== i_shl_unsigned.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *r_4(D);
+   gimple|   _2 = _1 << 4;
+   gimple|   *r_4(D) = _2;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@uint32 r_offset_0;
+   cl    | shl _2 _1 4@uint32;
+   cl    | cast r_offset_0@uint32 _2;
+   cl    | { true && true }
+== i_shl_unsigned.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@uint32 r_offset_0;
+   cl    | shl _2 _1 4@uint32;
+   cl    | cast r_offset_0@uint32 _2;
+   cl    | { true && true }
+== i_shr.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *r_4(D);
+   gimple|   _2 = _1 >> 4;
+   gimple|   *r_4(D) = _2;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@uint32 r_offset_0;
+   cl    | shr _2 _1 4@uint32;
+   cl    | cast r_offset_0@uint32 _2;
+   cl    | { true && true }
+== i_shr.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@uint32 r_offset_0;
+   cl    | split _2 __tmp_0 _1 4;
+   cl    | cast r_offset_0@uint32 _2;
+   cl    | { true && true }
+== i_shr_signed.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *r_4(D);
+   gimple|   _2 = _1 >> 4;
+   gimple|   *r_4(D) = _2;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int32 r_offset_0;
+   cl    | shr _2 _1 4@int32;
+   cl    | cast r_offset_0@int32 _2;
+   cl    | { true && true }
+== i_shr_signed.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int32 r_offset_0;
+   cl    | split _2 __tmp_0 _1 4;
+   cl    | cast r_offset_0@int32 _2;
+   cl    | { true && true }
+== i_structcopy.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   *r_2(D) = *a_3(D);
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | nop;
+   cl    | { true && true }
+== i_structcopy.c [this PR]: translator rc=2
+   error | Fatal error: exception Convert.Std.Unsupported("Unsupported aggregate assignment: *r_2(D) = *a_3(D)")
+== i_typedef.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *a_5(D);
+   gimple|   _2 = _1 >> 3;
+   gimple|   _3 = (short int) _2;
+   gimple|   *r_6(D) = _3;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Convert.Std.Unsupported("Unsupported type: int32")
+== i_typedef.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int32 a_offset_0;
+   cl    | split _2 __tmp_0 _1 3;
+   cl    | cast _3@int16 _2;
+   cl    | cast r_offset_0@int16 _3;
+   cl    | { true && true }
+== i_width.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   load_dst_12 = MEM <short unsigned int> [(const unsigned char *)a_9(D)];
+   gimple|   *r_10(D) = load_dst_12;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast load_dst@uint16 a_offset_0;
+   cl    | cast r_offset_0@uint16 load_dst;
+   cl    | { true && true }
+== i_width.c [this PR]: translator rc=2
+   error | Fatal error: exception Convert.Std.Unsupported("Memory access of 16 bits to a cell of 8 bits is not supported: MEM <unsigned short> [(const unsigned char * )a_9(D) + 0]")
+== member.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = p_3(D)->coeffs[1];
+   gimple|   *r_4(D) = _1;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Not_found
+== member.c [this PR]: translator rc=2
+   error | Fatal error: exception Not_found
+== member_nested.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = p_3(D)->vec[1].coeffs[k_4(D)];
+   gimple|   *r_5(D) = _1;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Parser error at member_nested.gimple:(9, 28): `.coeffs`")
+== member_nested.c [this PR]: translator rc=2
+   error | Fatal error: exception Failure("Parser error at member_nested.gimple:(9, 28): `.coeffs`")
+== merge.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   t_4 = *r_3(D);
+   gimple|   t_5 = t_4 + 1;
+   gimple|   _1 = t_4 + t_5;
+   gimple|   *r_3(D) = _1;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast t@int32 r_offset_0;
+   cl    | add t t 1@int32;
+   cl    | add _1 t t;
+   cl    | cast r_offset_0@int32 _1;
+   cl    | { true && true }
+== merge.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast t@int32 r_offset_0;
+   cl    | add t t 1@int32;
+   cl    | add _1 t t;
+   cl    | cast r_offset_0@int32 _1;
+   cl    | { true && true }
+== neg.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *r_4(D);
+   gimple|   _2 = -_1;
+   gimple|   *r_4(D) = _2;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Failed to convert the operand -_1")
+== neg.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int32 r_offset_0;
+   cl    | sub _2 0@int32 _1;
+   cl    | cast r_offset_0@int32 _2;
+   cl    | { true && true }
+== neg_unsigned.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *r_4(D);
+   gimple|   _2 = -_1;
+   gimple|   *r_4(D) = _2;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Failed to convert the operand -_1")
+== neg_unsigned.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@uint32 r_offset_0;
+   cl    | sub _2 0@uint32 _1;
+   cl    | cast r_offset_0@uint32 _2;
+   cl    | { true && true }
+== param_local.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = MEM[(int *)r_2(D) + 4B];
+   gimple|   r_4 = _1 * 3;
+   gimple|   MEM[(int *)r_2(D) + 4B] = r_4;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int32 r;
+   cl    | mul r _1 3@int32;
+   cl    | cast r@int32 r;
+   cl    | { true && true }
+== param_local.c [this PR]: translator rc=2
+   error | Fatal error: exception Convert.Std.Unsupported("Local variable r has the same name as a parameter")
+== same_width.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = MEM[(const int *)a_4(D) + 4B];
+   gimple|   _2 = (unsigned int) _1;
+   gimple|   _3 = _2 + 1;
+   gimple|   *r_6(D) = _3;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int32 a_offset_4;
+   cl    | cast _2@uint32 _1;
+   cl    | add _3 _2 1@uint32;
+   cl    | cast r_offset_0@uint32 _3;
+   cl    | { true && true }
+== same_width.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int32 a_offset_4;
+   cl    | cast _2@uint32 _1;
+   cl    | add _3 _2 1@uint32;
+   cl    | cast r_offset_0@uint32 _3;
+   cl    | { true && true }
+== shl.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *a_5(D);
+   gimple|   _2 = (signed char) _1;
+   gimple|   _3 = _2 << 4;
+   gimple|   *r_6(D) = _3;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int16 a_offset_0;
+   cl    | cast _2@int8 _1;
+   cl    | shl _3 _2 4@int8;
+   cl    | cast r_offset_0@int8 _3;
+   cl    | { true && true }
+== shl.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int16 a_offset_0;
+   cl    | cast _2@int8 _1;
+   cl    | shl _3 _2 4@int8;
+   cl    | cast r_offset_0@int8 _3;
+   cl    | { true && true }
+== shl_unsigned.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *r_4(D);
+   gimple|   _2 = _1 << 4;
+   gimple|   *r_4(D) = _2;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@uint32 r_offset_0;
+   cl    | shl _2 _1 4@uint32;
+   cl    | cast r_offset_0@uint32 _2;
+   cl    | { true && true }
+== shl_unsigned.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@uint32 r_offset_0;
+   cl    | shl _2 _1 4@uint32;
+   cl    | cast r_offset_0@uint32 _2;
+   cl    | { true && true }
+== shr.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *r_4(D);
+   gimple|   _2 = _1 >> 4;
+   gimple|   *r_4(D) = _2;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@uint32 r_offset_0;
+   cl    | shr _2 _1 4@uint32;
+   cl    | cast r_offset_0@uint32 _2;
+   cl    | { true && true }
+== shr.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@uint32 r_offset_0;
+   cl    | split _2 __tmp_0 _1 4;
+   cl    | cast r_offset_0@uint32 _2;
+   cl    | { true && true }
+== shr_char.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *r_8(D);
+   gimple|   _2 = _1 >> 3;
+   gimple|   *r_8(D) = _2;
+   gimple|   _3 = *s_10(D);
+   gimple|   _4 = _3 >> 15;
+   gimple|   *s_10(D) = _4;
+   gimple|   _5 = *t_12(D);
+   gimple|   _6 = _5 >> 31;
+   gimple|   *t_12(D) = _6;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int8 r_offset_0;
+   cl    | shr _2 _1 3@int8;
+   cl    | cast r_offset_0@int8 _2;
+   cl    | cast _3@uint16 s_offset_0;
+   cl    | shr _4 _3 15@uint16;
+   cl    | cast s_offset_0@uint16 _4;
+   cl    | cast _5@int32 t_offset_0;
+   cl    | shr _6 _5 31@int32;
+   cl    | cast t_offset_0@int32 _6;
+   cl    | { true && true }
+== shr_char.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int8 r_offset_0;
+   cl    | split _2 __tmp_0 _1 3;
+   cl    | cast r_offset_0@int8 _2;
+   cl    | cast _3@uint16 s_offset_0;
+   cl    | split _4 __tmp_1 _3 15;
+   cl    | cast s_offset_0@uint16 _4;
+   cl    | cast _5@int32 t_offset_0;
+   cl    | split _6 __tmp_2 _5 31;
+   cl    | cast t_offset_0@int32 _6;
+   cl    | { true && true }
+== shr_signed.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *r_4(D);
+   gimple|   _2 = _1 >> 4;
+   gimple|   *r_4(D) = _2;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int32 r_offset_0;
+   cl    | shr _2 _1 4@int32;
+   cl    | cast r_offset_0@int32 _2;
+   cl    | { true && true }
+== shr_signed.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int32 r_offset_0;
+   cl    | split _2 __tmp_0 _1 4;
+   cl    | cast r_offset_0@int32 _2;
+   cl    | { true && true }
+== shr_var.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *r_5(D);
+   gimple|   _2 = n_6(D) & 7;
+   gimple|   _3 = _1 >> _2;
+   gimple|   *r_5(D) = _3;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@uint32 r_offset_0;
+   cl    | and _2@uint32 n 7@uint32;
+   cl    | shr _3 _1 _2;
+   cl    | cast r_offset_0@uint32 _3;
+   cl    | { true && true }
+== shr_var.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@uint32 r_offset_0;
+   cl    | and _2@uint32 n 7@uint32;
+   cl    | shr _3 _1 _2;
+   cl    | cast r_offset_0@uint32 _3;
+   cl    | { true && true }
+== structcopy.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   *r_2(D) = *a_3(D);
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | nop;
+   cl    | { true && true }
+== structcopy.c [this PR]: translator rc=2
+   error | Fatal error: exception Convert.Std.Unsupported("Unsupported aggregate assignment: *r_2(D) = *a_3(D)")
+== structcopy_mem.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   MEM[(struct poly *)r_2(D) + 8B] = MEM[(const struct poly *)a_1(D) + 16B];
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Convert.Std.Unsupported("Unsupported type: struct poly")
+== structcopy_mem.c [this PR]: translator rc=2
+   error | Fatal error: exception Convert.Std.Unsupported("Unsupported aggregate assignment: MEM <void> [(struct poly * )r_2(D) + 8] = MEM <void> [(const struct poly * )a_1(D) + 16]")
+== typedef.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *a_5(D);
+   gimple|   _2 = _1 >> 3;
+   gimple|   _3 = (short int) _2;
+   gimple|   *r_6(D) = _3;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Convert.Std.Unsupported("Unsupported type: int32")
+== typedef.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int32 a_offset_0;
+   cl    | split _2 __tmp_0 _1 3;
+   cl    | cast _3@int16 _2;
+   cl    | cast r_offset_0@int16 _3;
+   cl    | { true && true }
+== typedef_u.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *a_7(D);
+   gimple|   _2 = (unsigned char) _1;
+   gimple|   _3 = _1 >> 40;
+   gimple|   _4 = (unsigned char) _3;
+   gimple|   _5 = _2 ^ _4;
+   gimple|   *r_8(D) = _5;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Convert.Std.Unsupported("Unsupported type: uint64")
+== typedef_u.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@uint64 a_offset_0;
+   cl    | cast _2@uint8 _1;
+   cl    | split _3 __tmp_0 _1 40;
+   cl    | cast _4@uint8 _3;
+   cl    | xor _5@uint8 _2 _4;
+   cl    | cast r_offset_0@uint8 _5;
+   cl    | { true && true }
+== width.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   load_dst_12 = MEM <short unsigned int> [(const unsigned char *)a_9(D)];
+   gimple|   *r_10(D) = load_dst_12;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast load_dst@uint16 a_offset_0;
+   cl    | cast r_offset_0@uint16 load_dst;
+   cl    | { true && true }
+== width.c [this PR]: translator rc=2
+   error | Fatal error: exception Convert.Std.Unsupported("Memory access of 16 bits to a cell of 8 bits is not supported: MEM <unsigned short> [(const unsigned char * )a_9(D) + 0]")
+== width4.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _14 = MEM <unsigned int> [(const unsigned char *)a_16(D)];
+   gimple|   *r_17(D) = _14;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _14@uint32 a_offset_0;
+   cl    | cast r_offset_0@uint32 _14;
+   cl    | { true && true }
+== width4.c [this PR]: translator rc=2
+   error | Fatal error: exception Convert.Std.Unsupported("Memory access of 32 bits to a cell of 8 bits is not supported: MEM <unsigned int> [(const unsigned char * )a_16(D) + 0]")
+== width_store.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   MEM <unsigned short> [(unsigned char *)r_6(D)] = x_4(D);
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast r_offset_0@uint8 x;
+   cl    | { true && true }
+== width_store.c [this PR]: translator rc=2
+   error | Fatal error: exception Convert.Std.Unsupported("Memory access of 16 bits to a cell of 8 bits is not supported: MEM <unsigned short> [(unsigned char * )r_6(D) + 0]")
+== x_asm_m.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   __asm__ __volatile__("" : "=m" *r_2(D) : "m" *r_2(D));
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Parser error at x_asm_m.gimple:(7, 22): `__volatile__`")
+== x_asm_m.c [this PR]: translator rc=2
+   error | Fatal error: exception Failure("Parser error at x_asm_m.gimple:(7, 34): `*`")
+== x_asm_narrow.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   b_3 = *x_2(D);
+   gimple|   __asm__ __volatile__("" : "=r" a_4 : "0" b_3);
+   gimple|   *r_5(D) = a_4;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Parser error at x_asm_narrow.gimple:(11, 22): `__volatile__`")
+== x_asm_narrow.c [this PR]: translator rc=2
+   error | Fatal error: exception Convert.Std.Unsupported("Unsupported instruction conversion: [ASM] __asm__(\"\" : \"=r\"a_4 : \"0\"b_3 : none)")
+== x_asm_nonempty.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   b_3 = *r_2(D);
+   gimple|   __asm__ __volatile__("nop" : "=r" b_4 : "0" b_3);
+   gimple|   *r_2(D) = b_4;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Parser error at x_asm_nonempty.gimple:(10, 22): `__volatile__`")
+== x_asm_nonempty.c [this PR]: translator rc=2
+   error | Fatal error: exception Convert.Std.Unsupported("Unsupported instruction conversion: [ASM] __asm__(\"nop\" : \"=r\"b_4 : \"0\"b_3 : none)")
+== x_asm_same.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   b_3 = *x_2(D);
+   gimple|   __asm__ __volatile__("" : "=r" a_4 : "0" b_3);
+   gimple|   *r_5(D) = a_4;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Parser error at x_asm_same.gimple:(11, 22): `__volatile__`")
+== x_asm_same.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | mov b x_offset_0;
+   cl    | mov a b;
+   cl    | mov r_offset_0 a;
+   cl    | { true && true }
+== x_asm_sign.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   b_3 = *x_2(D);
+   gimple|   __asm__ __volatile__("" : "=r" a_4 : "0" b_3);
+   gimple|   *r_5(D) = a_4;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Parser error at x_asm_sign.gimple:(11, 22): `__volatile__`")
+== x_asm_sign.c [this PR]: translator rc=2
+   error | Fatal error: exception Convert.Std.Unsupported("Unsupported instruction conversion: [ASM] __asm__(\"\" : \"=r\"a_4 : \"0\"b_3 : none)")
+== x_asm_two.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   a_4 = *r_3(D);
+   gimple|   b_5 = MEM[(int *)r_3(D) + 4B];
+   gimple|   __asm__ __volatile__("" : "=r" a_6, "=r" b_7 : "0" a_4, "1" b_5);
+   gimple|   _1 = a_6 + b_7;
+   gimple|   *r_3(D) = _1;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Parser error at x_asm_two.gimple:(13, 22): `__volatile__`")
+== x_asm_two.c [this PR]: translator rc=2
+   error | Fatal error: exception Convert.Std.Unsupported("Unsupported instruction conversion: [ASM] __asm__(\"\" : \"=r\"a_6, \"=r\"b_7 : \"0\"a_4, \"1\"b_5 : none)")
+== x_asm_width_u.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   b_3 = *x_2(D);
+   gimple|   __asm__ __volatile__("" : "=r" a_4 : "0" b_3);
+   gimple|   *r_5(D) = a_4;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Parser error at x_asm_width_u.gimple:(11, 22): `__volatile__`")
+== x_asm_width_u.c [this PR]: translator rc=2
+   error | Fatal error: exception Convert.Std.Unsupported("Unsupported instruction conversion: [ASM] __asm__(\"\" : \"=r\"a_4 : \"0\"b_3 : none)")
+== x_scalar_copy.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *a_4(D);
+   gimple|   *r_5(D) = _1;
+   gimple|   _2 = MEM[(const int *)a_4(D) + 12B];
+   gimple|   MEM[(int *)r_5(D) + 4B] = _2;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int32 a_offset_0;
+   cl    | cast r_offset_0@int32 _1;
+   cl    | cast _2@int32 a_offset_12;
+   cl    | cast r_offset_4@int32 _2;
+   cl    | { true && true }
+== x_scalar_copy.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int32 a_offset_0;
+   cl    | cast r_offset_0@int32 _1;
+   cl    | cast _2@int32 a_offset_12;
+   cl    | cast r_offset_4@int32 _2;
+   cl    | { true && true }
+== x_size_aligned.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = MEM[(const unsigned int *)a_2(D) + 4B];
+   gimple|   *r_4(D) = _1;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@uint32 a_offset_4;
+   cl    | cast r_offset_0@uint32 _1;
+   cl    | { true && true }
+== x_size_aligned.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@uint32 a_offset_4;
+   cl    | cast r_offset_0@uint32 _1;
+   cl    | { true && true }
+== x_size_misalign.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = MEM[(const unsigned int *)a_2(D) + 2B];
+   gimple|   *r_4(D) = _1;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@uint32 a_offset_2;
+   cl    | cast r_offset_0@uint32 _1;
+   cl    | { true && true }
+== x_size_misalign.c [this PR]: translator rc=2
+   error | Fatal error: exception Convert.Std.Unsupported("Memory access at byte offset 2 to cells of 4 bytes is not supported: MEM <void> [(const unsigned int * )a_2(D) + 2]")
+== x_size_misalign_store.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *a_4(D);
+   gimple|   MEM[(short unsigned int *)r_2(D) + 1B] = _1;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@uint16 a_offset_0;
+   cl    | cast r_offset_1@uint16 _1;
+   cl    | { true && true }
+== x_size_misalign_store.c [this PR]: translator rc=2
+   error | Fatal error: exception Convert.Std.Unsupported("Memory access at byte offset 1 to cells of 2 bytes is not supported: MEM <void> [(unsigned short * )r_2(D) + 1]")
+== y_asm_width.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   b_3 = *x_2(D);
+   gimple|   __asm__ __volatile__("" : "=r" a_4 : "0" b_3);
+   gimple|   *r_5(D) = a_4;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Parser error at y_asm_width.gimple:(11, 22): `__volatile__`")
+== y_asm_width.c [this PR]: translator rc=2
+   error | Fatal error: exception Convert.Std.Unsupported("Unsupported instruction conversion: [ASM] __asm__(\"\" : \"=r\"a_4 : \"0\"b_3 : none)")
+== z_asm_const.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   __asm__ __volatile__("" : "=r" b_1 : "0" 5);
+   gimple|   *r_3(D) = b_1;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Parser error at z_asm_const.gimple:(9, 22): `__volatile__`")
+== z_asm_const.c [this PR]: translator rc=2
+   error | Fatal error: exception Convert.Std.Unsupported("Unsupported instruction conversion: [ASM] __asm__(\"\" : \"=r\"b_1 : \"0\"5 : none)")
+== z_asm_ptr.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   __asm__ __volatile__("" : "=r" p_2 : "0" r_1(D));
+   gimple|   MEM[(int *)p_2 + 4B] = 3;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Parser error at z_asm_ptr.gimple:(9, 22): `__volatile__`")
+== z_asm_ptr.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | mov r_offset_4 3@int32;
+   cl    | { true && true }
+== z_deref_cast.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _3 = MEM[(unsigned char *)p_1(D)];
+   gimple|   return _3;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _3@uint8 p_offset_0;
+   cl    | mov __result__ _3;
+   cl    | { true && true }
+== z_deref_cast.c [this PR]: translator rc=2
+   error | Fatal error: exception Convert.Std.Unsupported("Memory access of 8 bits to a cell of 32 bits is not supported: MEM <void> [(unsigned char * )p_1(D) + 0]")
+== z_neg_ptr.c [master]: translator rc=2
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *a_9(D);
+   gimple|   _2 = (long int) _1;
+   gimple|   _3 = -_2;
+   gimple|   *r_10(D) = _3;
+   gimple|   _4 = MEM[(const short int *)a_9(D) + 2B];
+   gimple|   _5 = (int) _4;
+   gimple|   _6 = -_5;
+   gimple|   _7 = (long int) _6;
+   gimple|   MEM[(long int *)r_10(D) + 8B] = _7;
+   gimple|   return;
+   gimple| 
+   error | Fatal error: exception Failure("Failed to convert the operand -_2")
+== z_neg_ptr.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@int16 a_offset_0;
+   cl    | cast _2@int64 _1;
+   cl    | sub _3 0@int64 _2;
+   cl    | mov r_offset_0 _3;
+   cl    | cast _4@int16 a_offset_2;
+   cl    | cast _5@int32 _4;
+   cl    | sub _6 0@int32 _5;
+   cl    | cast _7@int64 _6;
+   cl    | mov r_offset_8 _7;
+   cl    | { true && true }
+== z_shr_constlhs.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = *a_8(D);
+   gimple|   _2 = _1 & 7;
+   gimple|   _3 = 1000 >> _2;
+   gimple|   *r_9(D) = _3;
+   gimple|   _4 = MEM[(const unsigned int *)a_8(D) + 4B];
+   gimple|   MEM[(unsigned int *)r_9(D) + 4B] = _4;
+   gimple|   _5 = MEM[(const unsigned int *)a_8(D) + 8B];
+   gimple|   _6 = _5 >> 31;
+   gimple|   MEM[(unsigned int *)r_9(D) + 8B] = _6;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@uint32 a_offset_0;
+   cl    | and _2@uint32 _1 7@uint32;
+   cl    | shr _3 1000@uint32 _2;
+   cl    | cast r_offset_0@uint32 _3;
+   cl    | cast _4@uint32 a_offset_4;
+   cl    | cast r_offset_4@uint32 _4;
+   cl    | cast _5@uint32 a_offset_8;
+   cl    | shr _6 _5 31@uint32;
+   cl    | cast r_offset_8@uint32 _6;
+   cl    | { true && true }
+== z_shr_constlhs.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | cast _1@uint32 a_offset_0;
+   cl    | and _2@uint32 _1 7@uint32;
+   cl    | shr _3 1000@uint32 _2;
+   cl    | cast r_offset_0@uint32 _3;
+   cl    | cast _4@uint32 a_offset_4;
+   cl    | cast r_offset_4@uint32 _4;
+   cl    | cast _5@uint32 a_offset_8;
+   cl    | split _6 __tmp_0 _5 31;
+   cl    | cast r_offset_8@uint32 _6;
+   cl    | { true && true }
+== z_size_long.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = MEM[(const long long int *)a_6(D) + 8B];
+   gimple|   _2 = MEM[(long unsigned int *)u_8(D) + 16B];
+   gimple|   _3 = (long long int) _2;
+   gimple|   _4 = _1 + _3;
+   gimple|   MEM[(long int *)r_9(D) + 8B] = _4;
+   gimple|   _5 = *a_6(D);
+   gimple|   MEM[(long long int *)u_8(D)] = _5;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | mov _1 a_offset_8;
+   cl    | cast _2@uint64 u_offset_16;
+   cl    | cast _3@int64 _2;
+   cl    | add _4 _1 _3;
+   cl    | mov r_offset_8 _4;
+   cl    | mov _5 a_offset_0;
+   cl    | mov u_offset_0 _5;
+   cl    | { true && true }
+== z_size_long.c [this PR]: translator rc=0
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | mov _1 a_offset_8;
+   cl    | cast _2@uint64 u_offset_16;
+   cl    | cast _3@int64 _2;
+   cl    | add _4 _1 _3;
+   cl    | mov r_offset_8 _4;
+   cl    | mov _5 a_offset_0;
+   cl    | mov u_offset_0 _5;
+   cl    | { true && true }
+== z_size_void.c [master]: translator rc=0
+   gimple|   <bb 2> [local count: 1073741824]:
+   gimple|   _1 = MEM[(const int *)a_4(D)];
+   gimple|   _2 = _1 + 1;
+   gimple|   MEM[(int *)r_5(D)] = _2;
+   gimple|   return;
+   gimple| 
+   cl    | proc f (...) =
+   cl    | { true && true }
+   cl    | mov _1 a_offset_0;
+   cl    | add _2 _1 1@int32;
+   cl    | cast r_offset_0@int64 _2;
+   cl    | { true && true }
+== z_size_void.c [this PR]: translator rc=2
+   error | Fatal error: exception Convert.Std.Unsupported("Memory access of 32 bits to a cell of 64 bits is not supported: MEM <void> [(const int * )a_4(D) + 0]")
