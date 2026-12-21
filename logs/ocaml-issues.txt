@@ -160,9 +160,11 @@
    cl    | cast r_offset_0@uint16 load_dst;
    cl    | { true && true }
 == conststore.cl: Fatal error: exception Parsers.Common.ParseError("Parse failure at line 9. Widths of range expressions mismatch: r_offset_0 (width 64), 0@8 (width 8)")
-== shl.cl: Procedure verification: [FAILED] 0.0031 seconds (1 safety condition failed)
-== shl_unsigned.cl: Procedure verification: [FAILED] 0.0048 seconds (1 safety condition failed)
-== shl_wrap.cl: Procedure verification: [OK] 0.0027 seconds
-== shr.cl: Procedure verification: [FAILED] 0.0030 seconds (1 safety condition failed)
-== shr_signed.cl: Procedure verification: [FAILED] 0.0024 seconds (1 safety condition failed)
-== shr_split.cl: Procedure verification: [OK] 0.0028 seconds
+== merge.cl: Procedure verification: [FAILED] 0.0033 seconds
+== merge_wrong.cl: Procedure verification: [OK] 0.0039 seconds
+== shl.cl: Procedure verification: [FAILED] 0.0024 seconds (1 safety condition failed)
+== shl_unsigned.cl: Procedure verification: [FAILED] 0.0059 seconds (1 safety condition failed)
+== shl_wrap.cl: Procedure verification: [OK] 0.0033 seconds
+== shr.cl: Procedure verification: [FAILED] 0.0039 seconds (1 safety condition failed)
+== shr_signed.cl: Procedure verification: [FAILED] 0.0023 seconds (1 safety condition failed)
+== shr_split.cl: Procedure verification: [OK] 0.0018 seconds

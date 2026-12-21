@@ -216,15 +216,14 @@ Notes:
 
 ## OCaml translator issues
 
-The OCaml translator is work in progress: its converter was added in gcc2cryptoline commit `ed1905f` ("Add
-conversion to CryptoLine (WIP)"), and `70c9367` (July 12, 2025) is still the latest commit. Its documentation is
-one line (`ocaml/README.txt`: `gcc -c -funroll-all-loops -fdump-tree-optimized=<file name>`); none of the items
-below is documented, and no command-line option (`-f`, `-set`, `-allow_branches`) avoids any of them.
+The OCaml translator's converter is marked work in progress (commit `ed1905f`, "Add conversion to CryptoLine
+(WIP)"), so the items below are notes from using it on real code rather than a review. They were checked against
+`70c9367`, the latest commit. No command-line option (`-f`, `-set`, `-allow_branches`) avoids any of them.
 
 Each item has a minimal reproducer in `scripts/ocaml/issues/`. `run.sh` compiles each C file with GCC 15 `-O2`,
 translates it, and checks each `.cl` file with `cv -isafety`; its output is in `logs/ocaml-issues.txt`. The same
 results were obtained with the README's flags and at `-O1` and `-O3`. Line numbers refer to `70c9367`, directory
-`ocaml/`. Each item was re-checked independently, with further inputs, before publication.
+`ocaml/`.
 
 Effect: **silent**, the translator exits normally and prints a program that does not compute what the GIMPLE
 computes; **rejected**, cv rejects the translation of code whose GIMPLE is well defined; **stops**, the translator
@@ -233,7 +232,7 @@ supported, or output stricter than the GIMPLE; **by design**, deliberate or shar
 
 | # | Issue | Reproducer | Observed | Location | Effect | Class |
 |---|---|---|---|---|---|---|
-| 1 | SSA indices are dropped, so all versions of a variable map to one CryptoLine variable; wrong when two versions are live at the same time | `merge.c` | `t_4 = *r; t_5 = t_4 + 1; _1 = t_4 + t_5` becomes `add t t 1@int32; add _1 t t;`: 2(x + 1) instead of 2x + 1 | `convert/std.ml:144-162` (`dessa_gvar`), `164-170` (`mkclvar`), `181-197` (`build_var_map`), `199-201` (`find_gvar`) | silent | bug |
+| 1 | SSA indices are dropped, so all versions of a variable map to one CryptoLine variable; wrong when two versions are live at the same time | `merge.c`, `merge.cl`, `merge_wrong.cl` | `t_4 = *r; t_5 = t_4 + 1; _1 = t_4 + t_5` becomes `add t t 1@int32; add _1 t t;`: 2(x + 1) instead of 2x + 1. cv rejects the true postcondition `r = 2x + 1` and accepts `r = 2x + 2` | `convert/std.ml:144-162` (`dessa_gvar`), `164-170` (`mkclvar`), `181-197` (`build_var_map`), `199-201` (`find_gvar`) | silent | bug |
 | 2 | The variable map is keyed by base name, so a local (for example from inlining) replaces a parameter of the same name. Same root cause as 1 | `param_local.c` (inlined `int r` in `f(int *r)`) | the load and the store of `r[1]` (`MEM[(int *)r + 4B]`) become the local `r`; for `*r` the translator stops with "Failed to dereference the variable r" instead | `convert/std.ml:181-197`, `829-831`; `172-176`, `338-341`, `398-401` | silent | bug |
 | 3 | The access type of `MEM <T> [(U *) p + k]` is ignored, for loads and stores | `width.c` (two byte loads merged by GCC into `MEM <short unsigned int>`) | `cast load_dst@uint16 a_offset_0`: an access to the single cell `a_offset_0` of the pointee type | `convert/std.ml:398-401`; cell type from `172-176` | silent | bug |
 | 4 | A constant stored through a pointer is typed `int64`: untyped assignments parse with type `Void`, which converts to the pointer width, and the constant case excludes pointers | `conststore.c` (`*r = 0`, `unsigned char *r`) | `mov r_offset_0 0@int64`; cv accepts the program, but the cell becomes 64 bits wide, so a range specification at its real width is rejected ("Widths of range expressions mismatch", `conststore.cl`) | `parser/gimpleParser.mly:256`; `convert/std.ml:100`, `437-447` | rejected | bug |

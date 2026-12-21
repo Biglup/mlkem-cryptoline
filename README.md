@@ -26,8 +26,8 @@ operation overflows, except where C or the hardware defines wraparound.
 | C | poly_add, poly_sub; ct_memcmp, ct_cmov_zero (decapsulation) | exact results (also stated by mlkem-native's CBMC contracts) |
 | aarch64 | reduce, tomont, tobytes, frombytes, compress / decompress for d = 4, 5, 10, 11 | the same specifications as the C code |
 
-Each proof also has a deliberately broken copy that CryptoLine must reject; all 49 are rejected
-([CONTROLS.md](CONTROLS.md)). The properties, method and run times are in [RESULTS.md](RESULTS.md).
+49 control tests, copies of proofs with one deliberate error, cover each kind of proof; CryptoLine rejects all
+of them ([CONTROLS.md](CONTROLS.md)). The properties, method and run times are in [RESULTS.md](RESULTS.md).
 
 The C proofs are repeated with a second, independent translation: gcc2cryptoline's OCaml translator on GCC 15
 instead of its GCC 8.1 plugin, with the same specifications (`proofs/c-ocaml/`). The two translations, and the
